@@ -92,6 +92,24 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
 - **Karta pracy do druku** dla Unitu 3: `public/angielski/unit3-dom.pdf` (słowniczek obrazkowy
   i ćwiczenia z kluczem), generowana z tych samych rysunków i słówek:
   `CHROMIUM_PATH=… node scripts/print-unit3.mjs`.
+- **There is / are** to osobny blok (trzeci przycisk na górze) z końca Unitu 3 — „Check yourself!”,
+  „Practise More: Support” i „Stretch” (s. 35–37). Słówka: wyposażenie domu (lamp, window,
+  cushion, table, carpet, plant, poster, photo, fridge), miejsca (kitchen, garage, garden,
+  upstairs, downstairs) i przyimki z rysunkami. Zakładki:
+  - 📍 *Gdzie?* — rysunek rzeczy przy meblu (generowany: `sceneBody` w `art.ts`) i zdanie
+    z luką na przyimek; złe odpowiedzi to najczęstsze pomyłki (behind ↔ in front of, on ↔ under…);
+  - 🔎 *There is* — ściąga i trzy ćwiczenia: ✏️ luki (is/are, isn't/aren't, Is/Are, a/an/any;
+    każda odpowiedź z wyjaśnieniem reguły), 🧱 układanie pytań z rozsypanych słów, 🔎 „co jest
+    w pokoju” — odpowiedź trzeba dobrać do pytania i do liczby rzeczy na obrazku, także
+    z pułapką „Are there two…?” przy jednej rzeczy;
+  - 🚪 *Dialog* — trzy rozmowy z książki: układanie linijek po kolei i granie roli (aplikacja
+    mówi swoje kwestie, Marta wybiera swoje spośród trzech);
+  - 🏁 *Test* — jak „Check yourself!”: 25 punktów (słownictwo 10, gramatyka 10, funkcje 5),
+    bez podpowiedzi w trakcie, a na końcu wynik, przegląd błędów i podpowiedź z książki:
+    0–10 → Support (s. 36), 20–25 → Stretch (s. 37); rekord zapisuje się na urządzeniu.
+  Dane i zdania w `src/angielski/there-data.ts`, logika w `there.ts`. Karta pracy do druku
+  (3 strony A4 z kluczem): `public/angielski/unit3-there.pdf`, generowana
+  `CHROMIUM_PATH=… node scripts/print-unit3-there.mjs`.
 - **Rysunki** ubrań i rzeczy są własne (`art.ts`), bo emoji nie odróżniają płaszcza od kurtki
   ani bluzy od swetra; przymiotniki i pytania mają emoji.
 - Zapis pod kluczami `angielski.*`, nic nie miesza się z resztą. Postęp jest w przeglądarce,

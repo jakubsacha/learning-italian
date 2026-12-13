@@ -173,6 +173,47 @@ const ART_BASE = {
     <path ${O} fill="#90a4ae" d="M44 20H72L66 30H50Z"/>
     <g stroke="#29b6f6" stroke-width="3" stroke-linecap="round"><path d="M52 36L48 52M58 36V54M64 36L68 52M55 58L53 70M61 60L63 72M50 76L48 86M58 78V90M66 76L68 86"/></g>
     <path ${O} fill="#e0f7fa" d="M30 90H90V96H30Z"/>`,
+  lamp: `
+    <path ${O} fill="#ffd54f" d="M30 12H70L82 46H18Z"/>
+    <path ${O} fill="none" d="M50 46V76"/>
+    <path ${O} fill="#8d6e63" d="M32 90Q32 76 50 76Q68 76 68 90Z"/>`,
+  window: `
+    <path ${O} fill="#81d4fa" d="M18 10H82V90H18Z"/>
+    <path ${O} fill="none" d="M50 10V90M18 50H82"/>
+    <path fill="#fff" opacity=".8" d="M24 22Q30 16 38 20Q42 26 34 28Q28 30 24 22Z"/>
+    <path ${O} fill="#ef9a9a" d="M8 6H20V94H8ZM80 6H92V94H80Z"/>`,
+  cushion: `
+    <path ${O} fill="#ab47bc" d="M16 22Q50 12 84 22Q92 50 84 78Q50 88 16 78Q8 50 16 22Z"/>
+    <path ${O} fill="none" d="M50 50L28 30M50 50L72 30M50 50L28 70M50 50L72 70"/>
+    <circle ${O} fill="#ce93d8" cx="50" cy="50" r="5"/>`,
+  table: `
+    <path ${O} fill="#a1887f" d="M6 34H94V46H6Z"/>
+    <path ${O} fill="#8d6e63" d="M14 46H24V92H14ZM76 46H86V92H76Z"/>`,
+  carpet: `
+    <path ${O} fill="#ef5350" d="M24 34H90L80 76H10Z"/>
+    <path fill="none" stroke="#fff" stroke-width="2" d="M30 40H83L75 70H18Z"/>
+    <path stroke="#ffd54f" stroke-width="3" stroke-linecap="round" d="M40 46L36 64M54 46L50 64M68 46L64 64"/>
+    <path ${O} fill="none" d="M12 80L8 86M24 80L21 86M36 80L34 86M48 80L47 86M60 80L60 86M72 80L73 86"/>`,
+  plant: `
+    <path ${O} fill="#e57373" d="M30 62H70L64 92H36Z"/>
+    <path ${O} fill="#66bb6a" d="M50 62Q18 56 22 26Q42 30 50 62Z"/>
+    <path ${O} fill="#43a047" d="M50 62Q82 56 78 26Q58 30 50 62Z"/>
+    <path ${O} fill="#81c784" d="M50 62Q36 38 50 10Q64 38 50 62Z"/>`,
+  poster: `
+    <path ${O} fill="#1a237e" d="M26 8H74V92H26Z"/>
+    <path ${O} fill="#fff" d="M50 22Q60 40 55 62H45Q40 40 50 22Z"/>
+    <circle ${O} fill="#4fc3f7" cx="50" cy="40" r="4"/>
+    <path ${O} fill="#ff7043" d="M45 62L50 76L55 62Z"/>
+    <g fill="#fff59d"><circle cx="34" cy="20" r="2"/><circle cx="66" cy="28" r="2"/><circle cx="36" cy="70" r="2"/><circle cx="66" cy="76" r="2"/></g>`,
+  photo: `
+    <path ${O} fill="#8d6e63" d="M10 22H90V78H10Z"/>
+    <path fill="#b3e5fc" d="M17 29H83V71H17Z"/>
+    <path fill="#81c784" d="M17 71L38 46L54 62L68 44L83 71Z"/>
+    <circle fill="#ffee58" cx="70" cy="38" r="6"/>`,
+  fridge: `
+    <path ${O} fill="#eceff1" d="M26 6H74V94H26Z"/>
+    <path ${O} fill="none" d="M26 36H74"/>
+    <path ${O} fill="#90a4ae" d="M32 14H36V28H32ZM32 44H36V64H32Z"/>`,
 } satisfies Record<string, string>;
 
 /** Pokój w przekroju: ściana, podłoga, ewentualnie kafelki. */
@@ -182,7 +223,15 @@ const room = (wall: string, tiles = false): string => `
   ${tiles ? '<path fill="none" stroke="#b3e5fc" stroke-width="1.5" d="M8 30H92M8 50H92M30 12V75M54 12V75M78 12V75"/>' : ""}
   <path ${O} fill="none" d="M6 76H94"/>`;
 
-export const ART: Readonly<Record<string, string>> = {
+/** Dom w przekroju z podświetlonym piętrem i strzałką: upstairs / downstairs. */
+const house = (up: boolean): string => `
+  <path ${O} fill="${up ? "#ffe082" : "#fff8e1"}" d="M10 22H90V50H10Z"/>
+  <path ${O} fill="${up ? "#fff8e1" : "#ffe082"}" d="M10 50H90V90H10Z"/>
+  <path ${O} fill="#ef5350" d="M4 22L50 4L96 22Z"/>
+  <path ${O} fill="none" d="M62 90V74H80V90M62 82H80"/>
+  <path fill="#1e88e5" d="${up ? "M30 26L40 40H34V46H26V40H20Z" : "M30 90L40 76H34V70H26V76H20Z"}"/>`;
+
+const ART_CORE: Readonly<Record<string, string>> = {
   ...ART_BASE,
 
   bedroom: `${room("#fff3e0")}<rect ${O} fill="#81d4fa" x="62" y="20" width="22" height="20"/>
@@ -191,7 +240,105 @@ export const ART: Readonly<Record<string, string>> = {
   livingroom: `${room("#f1f8e9")}<g transform="translate(30 14) scale(.4)">${ART_BASE.tv}</g>
     <g transform="translate(14 48) scale(.5)">${ART_BASE.sofa}</g>
     <g transform="translate(58 50) scale(.4)">${ART_BASE.armchair}</g>`,
+  kitchen: `${room("#fffde7")}<g transform="translate(10 12) scale(.62)">${ART_BASE.fridge}</g>
+    <path ${O} fill="#bcaaa4" d="M42 52H90V76H42Z"/><path ${O} fill="#90a4ae" d="M42 46H90V52H42Z"/>
+    <path ${O} fill="none" d="M66 52V76"/><path ${O} fill="none" d="M74 46V38Q74 34 80 34"/>`,
+  garage: `
+    <path ${O} fill="#cfd8dc" d="M6 40L50 12L94 40V90H6Z"/>
+    <path ${O} fill="#90a4ae" d="M20 50H80V90H20Z"/>
+    <path stroke="#607d8b" stroke-width="2" d="M20 60H80M20 70H80M20 80H80"/>
+    <text x="50" y="88" font-size="30" text-anchor="middle">🚗</text>`,
+  garden: `
+    <path fill="#e1f5fe" d="M6 10H94V70H6Z"/>
+    <path ${O} fill="#c5e1a5" d="M6 66H94V92H6Z"/>
+    <path ${O} fill="#8d6e63" d="M44 38H54V72H44Z"/>
+    <circle ${O} fill="#66bb6a" cx="49" cy="30" r="20"/>
+    <g fill="#f48fb1"><circle cx="20" cy="80" r="4"/><circle cx="72" cy="84" r="4"/><circle cx="84" cy="76" r="4"/></g>
+    <g fill="#fff176"><circle cx="30" cy="86" r="3.5"/><circle cx="62" cy="78" r="3.5"/></g>`,
+  upstairs: `${house(true)}`,
+  downstairs: `${house(false)}`,
   bathroom: `${room("#e1f5fe", true)}<g transform="translate(8 46) scale(.55)">${ART_BASE.bath}</g>
     <g transform="translate(58 36) scale(.4)">${ART_BASE.shower}</g>
     <g transform="translate(60 58) scale(.32)">${ART_BASE.toilet}</g>`,
+};
+
+
+/* ---------- Sceny do przyimków: rzecz i mebel w układzie 160×104 ---------- */
+
+export type Prep = "in" | "on" | "under" | "behind" | "in front of" | "next to" | "between";
+
+/** Punkty zaczepienia na rysunku mebla (w jego własnej siatce 100×100). */
+type Anchor = {
+  /** Środek górnej powierzchni — tam „on". */
+  readonly top: readonly [number, number];
+  /** Wolne miejsce pod meblem — tam „under"; brak, gdy go nie ma. */
+  readonly under?: readonly [number, number, number];
+  /** Prawa krawędź — zza niej wyglądają rzeczy „behind". */
+  readonly edge: number;
+};
+
+export const ANCHOR: Readonly<Record<string, Anchor>> = {
+  sofa: { top: [50, 50], edge: 94 },
+  armchair: { top: [50, 56], edge: 86 },
+  wardrobe: { top: [50, 8], edge: 82 },
+  bed: { top: [52, 54], edge: 92 },
+  fridge: { top: [50, 6], edge: 74 },
+  tv: { top: [50, 18], edge: 92 },
+  desk: { top: [50, 36], under: [38, 82, 24], edge: 94 },
+  table: { top: [50, 34], under: [50, 84, 24], edge: 94 },
+  chair: { top: [50, 50], under: [50, 86, 18], edge: 76 },
+};
+
+const G = 90;
+
+/**
+ * Zawartość obrazka: `thing` (emoji) i meble `a` (oraz `b` przy „between").
+ * Dla „in" `a` to pokój albo miejsce (bedroom, kitchen, garden…).
+ */
+export function sceneBody(prep: Prep, thing: string, a: string, b = ""): string {
+  const at = (key: string, cx: number, s: number): string =>
+    `<g transform="translate(${cx - 50 * s} ${G - 92 * s}) scale(${s})">${ART_CORE[key] ?? ""}</g>`;
+  const t = (x: number, y: number, size: number): string =>
+    `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${thing}</text>`;
+  const floor = `<path d="M4 ${G + 2}H156" stroke="#c9d6de" stroke-width="2" stroke-linecap="round"/>`;
+  const anchor = ANCHOR[a] ?? { top: [50, 40] as const, edge: 90 };
+  const s = 0.9;
+  switch (prep) {
+    case "in":
+      return `${at(a, 80, 1)}${t(80, G - 6, 26)}`;
+    case "on": {
+      const [tx, ty] = anchor.top;
+      return `${floor}${at(a, 80, s)}${t(80 + (tx - 50) * s, G - (92 - ty) * s + 5, 28)}`;
+    }
+    case "under": {
+      const [ux, uy, size] = anchor.under ?? [50, 80, 20];
+      return `${floor}${at(a, 80, s)}${t(80 + (ux - 50) * s, G - (92 - uy) * s, size)}`;
+    }
+    case "behind":
+      return `${floor}${t(80 + (anchor.edge - 50) * s - 10, G - 4, 36)}${at(a, 80, s)}`;
+    case "in front of":
+      return `${floor}${at(a, 80, s)}${t(72, G + 5, 32)}`;
+    case "next to":
+      return `${floor}${at(a, 58, s)}${t(58 + (anchor.edge - 50) * s + 22, G, 28)}`;
+    case "between":
+      return `${floor}${at(a, 36, 0.62)}${at(b, 124, 0.62)}${t(80, G, 26)}`;
+  }
+}
+
+/** Pełny obrazek 160×104 do wstawienia w <svg viewBox="0 0 160 104">. */
+export const sceneSvg = sceneBody;
+
+/** To samo, ale zmieszczone w siatce 100×100 fiszki. */
+const card = (prep: Prep, thing: string, a: string, b = "", s = 0.95): string =>
+  `<g transform="translate(${50 - 80 * s} ${50 - 52 * s}) scale(${s})">${sceneBody(prep, thing, a, b)}</g>`;
+
+export const ART: Readonly<Record<string, string>> = {
+  ...ART_CORE,
+  prep_in: card("in", "🐭", "bedroom"),
+  prep_on: card("on", "🐱", "table"),
+  prep_under: card("under", "⚽", "table"),
+  prep_behind: card("behind", "🐱", "wardrobe"),
+  prep_front: card("in front of", "🐱", "wardrobe"),
+  prep_next: card("next to", "🐱", "sofa", "", 0.78),
+  prep_between: card("between", "⚽", "sofa", "armchair", 0.62),
 };

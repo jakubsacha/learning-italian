@@ -3,12 +3,14 @@
  * Unit 2 — niebieskie ramki w „Wordlist" (lekcje 2.1, 2.2, 2.4, 2.5); hasła spoza
  * ramek (at the weekend, Good question…) celowo pominięte.
  * Unit 3 — tylko pokoje i meble z zeszytu (bedroom, living room, bathroom).
+ * „There is / are" — osobny blok z końcówki Unitu 3 (Check yourself!, Practise More):
+ * wyposażenie domu, miejsca w domu i przyimki.
  * `pr` to wymowa zapisana polskimi literami, z grubsza.
  */
 
-export type Unit = 2 | 3;
+export type Unit = 2 | 3 | "there";
 
-export const UNITS: readonly Unit[] = [2, 3];
+export const UNITS: readonly Unit[] = [2, 3, "there"];
 
 export type SectionId =
   | "ubrania"
@@ -17,7 +19,10 @@ export type SectionId =
   | "rzeczy"
   | "sypialnia"
   | "salon"
-  | "lazienka";
+  | "lazienka"
+  | "wyposazenie"
+  | "miejsca"
+  | "przyimki";
 
 export type Section = {
   readonly id: SectionId;
@@ -35,6 +40,9 @@ export const SECTIONS: readonly Section[] = [
   { id: "sypialnia", unit: 3, lesson: "3", label: "Bedroom", icon: "🛏️" },
   { id: "salon", unit: 3, lesson: "3", label: "Living room", icon: "📺" },
   { id: "lazienka", unit: 3, lesson: "3", label: "Bathroom", icon: "🛁" },
+  { id: "wyposazenie", unit: "there", lesson: "3", label: "Wyposażenie", icon: "🛋️" },
+  { id: "miejsca", unit: "there", lesson: "3", label: "Miejsca", icon: "🏡" },
+  { id: "przyimki", unit: "there", lesson: "3", label: "Przyimki", icon: "📍" },
 ];
 
 export const sectionsOf = (unit: Unit): readonly Section[] => SECTIONS.filter((s) => s.unit === unit);
@@ -67,6 +75,9 @@ const th = card("rzeczy");
 const be = card("sypialnia");
 const li = card("salon");
 const ba = card("lazienka");
+const eq = card("wyposazenie");
+const pl = card("miejsca");
+const pp = card("przyimki");
 
 export const CARDS: readonly Card[] = [
   ub("boots", "buty, kozaki", "buts", { draw: "boots" }),
@@ -127,6 +138,30 @@ export const CARDS: readonly Card[] = [
   ba("toilet", "toaleta, sedes", "tojlet", { draw: "toilet" }),
   ba("bath", "wanna", "baf", { draw: "bath" }),
   ba("shower", "prysznic", "szałer", { draw: "shower" }),
+
+  eq("lamp", "lampa", "lemp", { draw: "lamp" }),
+  eq("window", "okno", "łindou", { draw: "window" }),
+  eq("cushion", "poduszka (ozdobna)", "kuszyn", { draw: "cushion" }),
+  eq("table", "stół", "tejbl", { draw: "table" }),
+  eq("carpet", "dywan", "karpyt", { draw: "carpet" }),
+  eq("plant", "roślina", "plant", { draw: "plant" }),
+  eq("poster", "plakat", "poustyr", { draw: "poster" }),
+  eq("photo", "zdjęcie", "foutou", { draw: "photo" }),
+  eq("fridge", "lodówka", "frydż", { draw: "fridge" }),
+
+  pl("kitchen", "kuchnia", "kiczyn", { draw: "kitchen" }),
+  pl("garage", "garaż", "gerydż", { draw: "garage" }),
+  pl("garden", "ogród", "gardn", { draw: "garden" }),
+  pl("upstairs", "na górze, na piętrze", "apsterz", { draw: "upstairs" }),
+  pl("downstairs", "na dole, na parterze", "dałnsterz", { draw: "downstairs" }),
+
+  pp("in", "w", "in", { draw: "prep_in" }),
+  pp("on", "na", "on", { draw: "prep_on" }),
+  pp("under", "pod", "ander", { draw: "prep_under" }),
+  pp("behind", "za", "bihajnd", { draw: "prep_behind" }),
+  pp("in front of", "przed", "in front ow", { draw: "prep_front" }),
+  pp("next to", "obok", "nekst tu", { draw: "prep_next" }),
+  pp("between", "między", "bitłin", { draw: "prep_between" }),
 ];
 
 export const cardsOf = (unit: Unit): readonly Card[] => CARDS.filter((c) => unitOf(c.section) === unit);

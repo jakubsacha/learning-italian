@@ -6,7 +6,7 @@
 import type { KeyValueStore } from "../ports/storage.js";
 import type { Speech } from "../ports/speech.js";
 import { CARDS, activeIn, cardsOf, inSections, sectionsOf, type Card, type SectionId, type Unit } from "./words.js";
-import { ALL, KEYS, LATEST_UNIT, readKnown, readSections, readStars, readUnit } from "./storage.js";
+import { ALL, KEYS, LATEST_UNIT, readCheck, readKnown, readSections, readStars, readUnit, type CheckSaved } from "./storage.js";
 
 export class English {
   readonly #store: KeyValueStore;
@@ -17,6 +17,8 @@ export class English {
   sections = $state<ReadonlySet<SectionId>>(ALL);
   known = $state<ReadonlySet<string>>(new Set());
   stars = $state(0);
+  /** Test „Check yourself": najlepszy wynik i liczba podejść. */
+  check = $state<CheckSaved>({ best: 0, runs: 0 });
 
   /** Działy bieżącego unitu, z których bierzemy karty. */
   readonly active: ReadonlySet<SectionId> = $derived(activeIn(this.unit, this.sections));
@@ -32,6 +34,7 @@ export class English {
     this.sections = readSections(deps.store);
     this.known = readKnown(deps.store);
     this.stars = readStars(deps.store);
+    this.check = readCheck(deps.store);
   }
 
   setUnit(unit: Unit): void {
@@ -69,6 +72,14 @@ export class English {
     else next.delete(card.en);
     this.known = next;
     this.#store.write(KEYS.known, [...next]);
+  }
+
+  /** Zapisuje wynik testu; zwraca, czy to nowy rekord. */
+  recordCheck(total: number): boolean {
+    const record = total > this.check.best;
+    this.check = { best: Math.max(this.check.best, total), runs: this.check.runs + 1 };
+    this.#store.write(KEYS.check, this.check);
+    return record;
   }
 
   addStars(n: number): void {

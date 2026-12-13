@@ -1,13 +1,17 @@
-<!-- Powłoka: unit, działy do wybrania, zakładki zależne od unitu, gwiazdki. -->
+<!-- Powłoka: unit albo blok, działy do wybrania, zakładki zależne od niego, gwiazdki. -->
 <script lang="ts">
   import type { English } from "../app.svelte.js";
-  import { CARDS, UNITS, sectionsOf } from "../words.js";
+  import { CARDS, UNITS, sectionsOf, type Unit } from "../words.js";
   import Flash from "./Flash.svelte";
   import Game from "./Game.svelte";
   import List from "./List.svelte";
   import Point from "./Point.svelte";
   import Questions from "./Questions.svelte";
   import Rooms from "./Rooms.svelte";
+  import Where from "./Where.svelte";
+  import There from "./There.svelte";
+  import Dialog from "./Dialog.svelte";
+  import Check from "./Check.svelte";
 
   type Props = { app: English };
   let { app }: Props = $props();
@@ -31,7 +35,7 @@
     }
   }
 
-  type Tab = "cards" | "game" | "point" | "ask" | "rooms" | "list";
+  type Tab = "cards" | "game" | "point" | "ask" | "rooms" | "where" | "there" | "dialog" | "test" | "list";
   let tab = $state<Tab>("cards");
   /** Gramatyka z Unitu 2 zostaje przy nim; Unit 3 ma tylko swoje słówka i pokoje. */
   const TABS = $derived<readonly (readonly [Tab, string])[]>(
@@ -43,17 +47,36 @@
           ["ask", "❓ Pytania"],
           ["list", "📖 Słówka"],
         ]
-      : [
-          ["cards", "🃏 Fiszki"],
-          ["game", "🎮 Gra"],
-          ["rooms", "🏠 Pokoje"],
-          ["list", "📖 Słówka"],
-        ],
+      : app.unit === 3
+        ? [
+            ["cards", "🃏 Fiszki"],
+            ["game", "🎮 Gra"],
+            ["rooms", "🏠 Pokoje"],
+            ["list", "📖 Słówka"],
+          ]
+        : [
+            ["cards", "🃏 Fiszki"],
+            ["game", "🎮 Gra"],
+            ["list", "📖 Słówka"],
+            ["where", "📍 Gdzie?"],
+            ["there", "🔎 There is"],
+            ["dialog", "🚪 Dialog"],
+            ["test", "🏁 Test"],
+          ],
   );
 
-  const SOURCE = { 2: "Słówka z „Wordlist” Unit 2 · lekcje 2.1, 2.2, 2.4, 2.5", 3: "Unit 3 · pokoje i meble z zeszytu" };
+  const UNIT_LABEL: Readonly<Record<string, string>> = { "2": "Unit 2", "3": "Unit 3", there: "There is/are" };
 
-  function setUnit(u: 2 | 3): void {
+  /** Zakładki, w których nie ma wyboru działów słówek — mają własny materiał. */
+  const OWN_MATERIAL: readonly Tab[] = ["point", "ask", "rooms", "where", "there", "dialog", "test"];
+
+  const SOURCE: Readonly<Record<string, string>> = {
+    "2": "Słówka z „Wordlist” Unit 2 · lekcje 2.1, 2.2, 2.4, 2.5",
+    "3": "Unit 3 · pokoje i meble z zeszytu",
+    there: "Unit 3 · Check yourself! i Practise More (s. 35–37)",
+  };
+
+  function setUnit(u: Unit): void {
     app.setUnit(u);
     if (!TABS.some(([id]) => id === tab)) tab = "cards";
   }
@@ -67,12 +90,12 @@
 
   <div class="units" role="group" aria-label="Unit">
     {#each UNITS as u (u)}
-      <button aria-pressed={app.unit === u} data-unit={u} onclick={() => setUnit(u)}>Unit {u}</button>
+      <button aria-pressed={app.unit === u} data-unit={u} onclick={() => setUnit(u)}>{UNIT_LABEL[String(u)]}</button>
     {/each}
   </div>
 
   <!-- Działy dotyczą słówek; wskazywanie, pytania i pokoje mają własne zadania. -->
-  {#if tab !== "point" && tab !== "ask" && tab !== "rooms"}
+  {#if !OWN_MATERIAL.includes(tab)}
   <div class="chips-head">
     <span>Co ćwiczymy?</span>
     <button class="chip-all" aria-pressed={app.active.size === sectionsOf(app.unit).length} onclick={() => app.selectAll()}>
@@ -88,7 +111,7 @@
   </div>
   {/if}
 
-  <div class="en-tabs" class:four={TABS.length === 4} role="tablist">
+  <div class="en-tabs" class:four={TABS.length === 4} class:seven={TABS.length === 7} role="tablist">
     {#each TABS as [id, label] (id)}
       <button role="tab" aria-selected={tab === id} onclick={() => (tab = id)}>{label}</button>
     {/each}
@@ -103,6 +126,14 @@
     <section class="en-panel" data-test="panel-point"><Point {app} /></section>
   {:else if tab === "ask"}
     <section class="en-panel" data-test="panel-ask"><Questions {app} /></section>
+  {:else if tab === "where"}
+    <section class="en-panel" data-test="panel-where"><Where {app} /></section>
+  {:else if tab === "there"}
+    <section class="en-panel" data-test="panel-there"><There {app} /></section>
+  {:else if tab === "dialog"}
+    <section class="en-panel" data-test="panel-dialog"><Dialog {app} /></section>
+  {:else if tab === "test"}
+    <section class="en-panel" data-test="panel-test"><Check {app} /></section>
   {:else if tab === "rooms"}
     <section class="en-panel" data-test="panel-rooms"><Rooms {app} /></section>
   {:else if tab === "list"}
@@ -114,6 +145,8 @@
   </p>
   {#if app.unit === 3}
     <a class="share print" href="unit3-dom.pdf" target="_blank" rel="noopener" data-test="print">🖨️ Karta pracy do druku (PDF)</a>
+  {:else if app.unit === "there"}
+    <a class="share print" href="unit3-there.pdf" target="_blank" rel="noopener" data-test="print">🖨️ Karta pracy do druku (PDF)</a>
   {/if}
   <button class="share" data-test="share" onclick={share}>📤 Wyślij koleżankom i kolegom</button>
   {#if shared !== ""}<p class="en-foot" data-test="shared">{shared}</p>{/if}

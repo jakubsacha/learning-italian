@@ -8,6 +8,7 @@ export const KEYS = {
   known: "angielski.known",
   stars: "angielski.stars",
   unit: "angielski.unit",
+  check: "angielski.check",
 } as const;
 
 /** Bez zapisu startujemy od najnowszego unitu — tego, który właśnie jest w szkole. */
@@ -37,4 +38,16 @@ export function readKnown(store: KeyValueStore): ReadonlySet<string> {
 export function readStars(store: KeyValueStore): number {
   const raw = store.read(KEYS.stars);
   return typeof raw === "number" && Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
+}
+
+/** Wyniki testu „Check yourself": najlepszy z 25 punktów i ile razy go zrobiono. */
+export type CheckSaved = { readonly best: number; readonly runs: number };
+
+export function readCheck(store: KeyValueStore): CheckSaved {
+  const raw = store.read(KEYS.check);
+  if (typeof raw !== "object" || raw === null) return { best: 0, runs: 0 };
+  const r = raw as Record<string, unknown>;
+  const num = (v: unknown, max: number): number =>
+    typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0;
+  return { best: num(r["best"], 25), runs: num(r["runs"], 100000) };
 }

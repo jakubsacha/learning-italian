@@ -38,7 +38,7 @@ describe("Unit 3 — tylko pokoje i meble z zeszytu", () => {
   });
 
   it("każdy unit ma swoje działy; brak wyboru w unicie znaczy wszystkie jego działy", () => {
-    expect(SECTIONS).toHaveLength(7);
+    expect(SECTIONS).toHaveLength(10);
     expect([...activeIn(3, new Set(["ubrania"] as const))]).toEqual(["sypialnia", "salon", "lazienka"]);
     expect([...activeIn(3, new Set(["ubrania", "salon"] as const))]).toEqual(["salon"]);
     expect([...activeIn(2, new Set(["salon"] as const))]).toEqual(["ubrania", "przymiotniki", "pytania", "rzeczy"]);
