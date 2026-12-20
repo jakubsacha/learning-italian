@@ -112,13 +112,13 @@ describe("zapis", () => {
     expect(readStars(store)).toBe(12);
   });
 
-  it("unit: zapisany albo najnowszy", () => {
+  it("unit: zapisany albo najnowszy blok", () => {
     const store = memoryStore();
-    expect(readUnit(store)).toBe(3);
+    expect(readUnit(store)).toBe("have");
     store.write(KEYS.unit, 2);
     expect(readUnit(store)).toBe(2);
     store.write(KEYS.unit, 9);
-    expect(readUnit(store)).toBe(3);
+    expect(readUnit(store)).toBe("have");
   });
 
   it("bez zapisu — wszystkie działy, nic nie umiane, zero gwiazdek", () => {

@@ -2,6 +2,7 @@
 
 import type { KeyValueStore } from "../ports/storage.js";
 import { CARDS, SECTIONS, UNITS, type SectionId, type Unit } from "./words.js";
+import { EMPTY_PROGRESS, EXERCISES, type ExId, type HaveProgress } from "./have.js";
 
 export const KEYS = {
   sections: "angielski.sections",
@@ -9,10 +10,11 @@ export const KEYS = {
   stars: "angielski.stars",
   unit: "angielski.unit",
   check: "angielski.check",
+  have: "angielski.have",
 } as const;
 
 /** Bez zapisu startujemy od najnowszego unitu — tego, który właśnie jest w szkole. */
-export const LATEST_UNIT: Unit = 3;
+export const LATEST_UNIT: Unit = "have";
 
 export function readUnit(store: KeyValueStore): Unit {
   const raw = store.read(KEYS.unit);
@@ -50,4 +52,25 @@ export function readCheck(store: KeyValueStore): CheckSaved {
   const num = (v: unknown, max: number): number =>
     typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0;
   return { best: num(r["best"], 25), runs: num(r["runs"], 100000) };
+}
+
+/** Postęp bloku „Be / have got": zaliczone rundy i najlepsze wyniki każdego ćwiczenia. */
+export function readHave(store: KeyValueStore): HaveProgress {
+  const raw = store.read(KEYS.have);
+  if (typeof raw !== "object" || raw === null) return EMPTY_PROGRESS;
+  const r = raw as Record<string, unknown>;
+  const table = (v: unknown, max: (id: ExId) => number): Record<ExId, number> => {
+    const src = typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {};
+    const out = { ...EMPTY_PROGRESS.passes };
+    for (const e of EXERCISES) {
+      const n = src[e.id];
+      out[e.id] = typeof n === "number" && Number.isFinite(n) && n >= 0 ? Math.min(max(e.id), Math.floor(n)) : 0;
+    }
+    return out;
+  };
+  return {
+    passes: table(r["passes"], () => 1000),
+    best: table(r["best"], (id) => EXERCISES.find((e) => e.id === id)?.size ?? 0),
+    unlocked: r["unlocked"] === true,
+  };
 }

@@ -12,6 +12,9 @@
   import There from "./There.svelte";
   import Dialog from "./Dialog.svelte";
   import Check from "./Check.svelte";
+  import Have from "./Have.svelte";
+  import HaveRules from "./HaveRules.svelte";
+  import { untrack } from "svelte";
 
   type Props = { app: English };
   let { app }: Props = $props();
@@ -35,8 +38,21 @@
     }
   }
 
-  type Tab = "cards" | "game" | "point" | "ask" | "rooms" | "where" | "there" | "dialog" | "test" | "list";
-  let tab = $state<Tab>("cards");
+  type Tab =
+    | "cards"
+    | "game"
+    | "point"
+    | "ask"
+    | "rooms"
+    | "where"
+    | "there"
+    | "dialog"
+    | "test"
+    | "list"
+    | "have"
+    | "haverules";
+  // Blok „Be / have got" nie ma fiszek — zaczyna od swojej ścieżki.
+  let tab = $state<Tab>(untrack(() => (app.unit === "have" ? "have" : "cards")));
   /** Gramatyka z Unitu 2 zostaje przy nim; Unit 3 ma tylko swoje słówka i pokoje. */
   const TABS = $derived<readonly (readonly [Tab, string])[]>(
     app.unit === 2
@@ -54,31 +70,42 @@
             ["rooms", "🏠 Pokoje"],
             ["list", "📖 Słówka"],
           ]
-        : [
-            ["cards", "🃏 Fiszki"],
-            ["game", "🎮 Gra"],
-            ["list", "📖 Słówka"],
-            ["where", "📍 Gdzie?"],
-            ["there", "🔎 There is"],
-            ["dialog", "🚪 Dialog"],
-            ["test", "🏁 Test"],
-          ],
+        : app.unit === "there"
+          ? [
+              ["cards", "🃏 Fiszki"],
+              ["game", "🎮 Gra"],
+              ["list", "📖 Słówka"],
+              ["where", "📍 Gdzie?"],
+              ["there", "🔎 There is"],
+              ["dialog", "🚪 Dialog"],
+              ["test", "🏁 Test"],
+            ]
+          : [
+              ["have", "🗺️ Ćwiczenia"],
+              ["haverules", "📒 Ściąga"],
+            ],
   );
 
-  const UNIT_LABEL: Readonly<Record<string, string>> = { "2": "Unit 2", "3": "Unit 3", there: "There is/are" };
+  const UNIT_LABEL: Readonly<Record<string, string>> = {
+    "2": "Unit 2",
+    "3": "Unit 3",
+    there: "There is/are",
+    have: "Be / have got",
+  };
 
   /** Zakładki, w których nie ma wyboru działów słówek — mają własny materiał. */
-  const OWN_MATERIAL: readonly Tab[] = ["point", "ask", "rooms", "where", "there", "dialog", "test"];
+  const OWN_MATERIAL: readonly Tab[] = ["point", "ask", "rooms", "where", "there", "dialog", "test", "have", "haverules"];
 
   const SOURCE: Readonly<Record<string, string>> = {
     "2": "Słówka z „Wordlist” Unit 2 · lekcje 2.1, 2.2, 2.4, 2.5",
     "3": "Unit 3 · pokoje i meble z zeszytu",
     there: "Unit 3 · Check yourself! i Practise More (s. 35–37)",
+    have: "To be i have got · najpierw odróżnianie i odmiana, potem przeczenia i pytania",
   };
 
   function setUnit(u: Unit): void {
     app.setUnit(u);
-    if (!TABS.some(([id]) => id === tab)) tab = "cards";
+    if (!TABS.some(([id]) => id === tab)) tab = TABS[0]?.[0] ?? "cards";
   }
 </script>
 
@@ -111,7 +138,7 @@
   </div>
   {/if}
 
-  <div class="en-tabs" class:four={TABS.length === 4} class:seven={TABS.length === 7} role="tablist">
+  <div class="en-tabs" class:two={TABS.length === 2} class:four={TABS.length === 4} class:seven={TABS.length === 7} role="tablist">
     {#each TABS as [id, label] (id)}
       <button role="tab" aria-selected={tab === id} onclick={() => (tab = id)}>{label}</button>
     {/each}
@@ -134,15 +161,21 @@
     <section class="en-panel" data-test="panel-dialog"><Dialog {app} /></section>
   {:else if tab === "test"}
     <section class="en-panel" data-test="panel-test"><Check {app} /></section>
+  {:else if tab === "have"}
+    <section class="en-panel" data-test="panel-have"><Have {app} /></section>
+  {:else if tab === "haverules"}
+    <section class="en-panel" data-test="panel-haverules"><HaveRules /></section>
   {:else if tab === "rooms"}
     <section class="en-panel" data-test="panel-rooms"><Rooms {app} /></section>
   {:else if tab === "list"}
     <section class="en-panel" data-test="panel-list"><List {app} /></section>
   {/if}
 
-  <p class="en-foot" data-test="stat">
-    Umiesz {app.cards.filter((c) => app.known.has(c.en)).length} z {app.cards.length} słówek w wybranych działach
-  </p>
+  {#if app.unitCards.length > 0}
+    <p class="en-foot" data-test="stat">
+      Umiesz {app.cards.filter((c) => app.known.has(c.en)).length} z {app.cards.length} słówek w wybranych działach
+    </p>
+  {/if}
   {#if app.unit === 3}
     <a class="share print" href="unit3-dom.pdf" target="_blank" rel="noopener" data-test="print">🖨️ Karta pracy do druku (PDF)</a>
   {:else if app.unit === "there"}

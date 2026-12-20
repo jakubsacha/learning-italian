@@ -193,9 +193,8 @@ test("pytania: „Kto to?” — odpowiedzi z tabelki odsiewają podejrzanych", 
   await expect(page.getByTestId("stars")).toHaveText("⭐ 3");
 });
 
-test("Unit 3: bez zapisu startuje od niego, tylko 13 słówek z zeszytu i trzy pokoje", async ({ page }) => {
-  await page.evaluate(() => localStorage.removeItem("angielski.unit"));
-  await page.reload({ waitUntil: "networkidle" });
+test("Unit 3: tylko 13 słówek z zeszytu i trzy pokoje", async ({ page }) => {
+  await page.locator('[data-unit="3"]').click();
   await expect(page.locator('[data-unit="3"]')).toHaveAttribute("aria-pressed", "true");
   await expect(cards(page).getByTestId("count")).toHaveText("0 / 13");
   await expect(page.getByRole("tab")).toHaveText(["🃏 Fiszki", "🎮 Gra", "🏠 Pokoje", "📖 Słówka"]);

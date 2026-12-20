@@ -8,9 +8,9 @@
  * `pr` to wymowa zapisana polskimi literami, z grubsza.
  */
 
-export type Unit = 2 | 3 | "there";
+export type Unit = 2 | 3 | "there" | "have";
 
-export const UNITS: readonly Unit[] = [2, 3, "there"];
+export const UNITS: readonly Unit[] = [2, 3, "there", "have"];
 
 export type SectionId =
   | "ubrania"

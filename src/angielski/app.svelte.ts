@@ -6,7 +6,8 @@
 import type { KeyValueStore } from "../ports/storage.js";
 import type { Speech } from "../ports/speech.js";
 import { CARDS, activeIn, cardsOf, inSections, sectionsOf, type Card, type SectionId, type Unit } from "./words.js";
-import { ALL, KEYS, LATEST_UNIT, readCheck, readKnown, readSections, readStars, readUnit, type CheckSaved } from "./storage.js";
+import { ALL, KEYS, LATEST_UNIT, readCheck, readHave, readKnown, readSections, readStars, readUnit, type CheckSaved } from "./storage.js";
+import { EMPTY_PROGRESS, afterRound, exercise, mastered, stage2Open, type ExId, type HaveProgress } from "./have.js";
 
 export class English {
   readonly #store: KeyValueStore;
@@ -19,6 +20,8 @@ export class English {
   stars = $state(0);
   /** Test „Check yourself": najlepszy wynik i liczba podejść. */
   check = $state<CheckSaved>({ best: 0, runs: 0 });
+  /** Blok „Be / have got": zaliczenia ćwiczeń i odblokowanie Etapu 2. */
+  have = $state<HaveProgress>(EMPTY_PROGRESS);
 
   /** Działy bieżącego unitu, z których bierzemy karty. */
   readonly active: ReadonlySet<SectionId> = $derived(activeIn(this.unit, this.sections));
@@ -35,6 +38,7 @@ export class English {
     this.known = readKnown(deps.store);
     this.stars = readStars(deps.store);
     this.check = readCheck(deps.store);
+    this.have = readHave(deps.store);
   }
 
   setUnit(unit: Unit): void {
@@ -72,6 +76,28 @@ export class English {
     else next.delete(card.en);
     this.known = next;
     this.#store.write(KEYS.known, [...next]);
+  }
+
+  /**
+   * Zapisuje rundę ćwiczenia z bloku „Be / have got". Zwraca, czy runda się liczyła,
+   * czy ćwiczenie właśnie zostało opanowane i czy właśnie otworzył się Etap 2.
+   */
+  recordHave(id: ExId, right: number): { passed: boolean; masteredNow: boolean; openedNow: boolean } {
+    const before = this.have;
+    const after = afterRound(before, id, right);
+    this.have = after;
+    this.#store.write(KEYS.have, after);
+    return {
+      passed: right >= exercise(id).pass,
+      masteredNow: !mastered(before, id) && mastered(after, id),
+      openedNow: !stage2Open(before) && stage2Open(after),
+    };
+  }
+
+  /** Rodzic odblokowuje Etap 2, zanim Etap 1 jest opanowany. */
+  unlockHave(): void {
+    this.have = { ...this.have, unlocked: true };
+    this.#store.write(KEYS.have, this.have);
   }
 
   /** Zapisuje wynik testu; zwraca, czy to nowy rekord. */

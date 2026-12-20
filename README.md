@@ -110,6 +110,19 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
   Dane i zdania w `src/angielski/there-data.ts`, logika w `there.ts`. Karta pracy do druku
   (3 strony A4 z kluczem): `public/angielski/unit3-there.pdf`, generowana
   `CHROMIUM_PATH=… node scripts/print-unit3-there.mjs`.
+- **Be / have got** to blok (czwarty przycisk; bez zapisu aplikacja startuje od niego) na
+  odróżnianie BE (być) od HAVE GOT (mieć). Kolory są stałe: BE zawsze niebieskie, HAVE GOT
+  pomarańczowe — w znacznikach, przyciskach, ściądze i w pokolorowanym zdaniu po każdej odpowiedzi.
+  Ścieżka ma dwa etapy:
+  - **Etap 1 · Być czy mieć?** — 🔤 *Odmiana* (podmiot + podany czasownik → am / is / are / have got /
+    has got), 🔀 *Jest czy ma?* (polskie zdanie → wybór angielskiego) i ✏️ *Uzupełnij* (luka bez
+    podpowiedzi, z pułapką wieku: „mam 10 lat” = I am ten). Zła odpowiedź z zamienionym czasownikiem
+    dostaje dosłowne tłumaczenie: „He is a dog” = „On jest psem 🐶😹”.
+  - **Etap 2 · Nie i pytania** — 🚫 *Przeczenia*, ❓ *Pytania* z klocków (jeden klocek zbędny),
+    💬 *Krótkie odpowiedzi* i 🎯 *Mieszanka*; wszystko wymieszane z BE.
+  Runda liczy się od progu (9 z 10, w pytaniach 7 z 8), ćwiczenie jest opanowane po dwóch takich
+  rundach, a Etap 2 otwiera się po opanowaniu całego Etapu 1 (rodzic może go odblokować wcześniej).
+  Postęp pod kluczem `angielski.have`, logika i zdania w `src/angielski/have.ts`.
 - **Rysunki** ubrań i rzeczy są własne (`art.ts`), bo emoji nie odróżniają płaszcza od kurtki
   ani bluzy od swetra; przymiotniki i pytania mają emoji.
 - Zapis pod kluczami `angielski.*`, nic nie miesza się z resztą. Postęp jest w przeglądarce,
