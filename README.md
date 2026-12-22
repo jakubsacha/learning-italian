@@ -123,6 +123,10 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
   Runda liczy się od progu (9 z 10, w pytaniach 7 z 8), ćwiczenie jest opanowane po dwóch takich
   rundach, a Etap 2 otwiera się po opanowaniu całego Etapu 1 (rodzic może go odblokować wcześniej).
   Postęp pod kluczem `angielski.have`, logika i zdania w `src/angielski/have.ts`.
+- **🎄 Christmas** — 12 słówek świątecznych z zeszytu (stocking, Santa Claus, reindeer, present,
+  snowflake, star, angel, ball, candle, mistletoe, candy cane, carols) w fiszkach, grze i liście,
+  plus gra „Ubierz choinkę”: każda dobra odpowiedź wiesza ozdobę, a przy 70% dobrych zapala się
+  gwiazda na czubku.
 - **Rysunki** ubrań i rzeczy są własne (`art.ts`), bo emoji nie odróżniają płaszcza od kurtki
   ani bluzy od swetra; przymiotniki i pytania mają emoji.
 - Zapis pod kluczami `angielski.*`, nic nie miesza się z resztą. Postęp jest w przeglądarce,

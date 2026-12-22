@@ -5,12 +5,13 @@
  * Unit 3 — tylko pokoje i meble z zeszytu (bedroom, living room, bathroom).
  * „There is / are" — osobny blok z końcówki Unitu 3 (Check yourself!, Practise More):
  * wyposażenie domu, miejsca w domu i przyimki.
+ * „Christmas" — słówka świąteczne z zeszytu.
  * `pr` to wymowa zapisana polskimi literami, z grubsza.
  */
 
-export type Unit = 2 | 3 | "there" | "have";
+export type Unit = 2 | 3 | "there" | "have" | "xmas";
 
-export const UNITS: readonly Unit[] = [2, 3, "there", "have"];
+export const UNITS: readonly Unit[] = [2, 3, "there", "have", "xmas"];
 
 export type SectionId =
   | "ubrania"
@@ -22,7 +23,8 @@ export type SectionId =
   | "lazienka"
   | "wyposazenie"
   | "miejsca"
-  | "przyimki";
+  | "przyimki"
+  | "swieta";
 
 export type Section = {
   readonly id: SectionId;
@@ -43,6 +45,7 @@ export const SECTIONS: readonly Section[] = [
   { id: "wyposazenie", unit: "there", lesson: "3", label: "Wyposażenie", icon: "🛋️" },
   { id: "miejsca", unit: "there", lesson: "3", label: "Miejsca", icon: "🏡" },
   { id: "przyimki", unit: "there", lesson: "3", label: "Przyimki", icon: "📍" },
+  { id: "swieta", unit: "xmas", lesson: "", label: "Christmas", icon: "🎄" },
 ];
 
 export const sectionsOf = (unit: Unit): readonly Section[] => SECTIONS.filter((s) => s.unit === unit);
@@ -78,6 +81,7 @@ const ba = card("lazienka");
 const eq = card("wyposazenie");
 const pl = card("miejsca");
 const pp = card("przyimki");
+const xm = card("swieta");
 
 export const CARDS: readonly Card[] = [
   ub("boots", "buty, kozaki", "buts", { draw: "boots" }),
@@ -162,6 +166,19 @@ export const CARDS: readonly Card[] = [
   pp("in front of", "przed", "in front ow", { draw: "prep_front" }),
   pp("next to", "obok", "nekst tu", { draw: "prep_next" }),
   pp("between", "między", "bitłin", { draw: "prep_between" }),
+
+  xm("stocking", "skarpeta na prezenty", "stokin", { emoji: "🧦" }),
+  xm("Santa Claus", "Święty Mikołaj", "santa kloz", { emoji: "🎅" }),
+  xm("reindeer", "renifer", "rejndir", { emoji: "🦌" }),
+  xm("present", "prezent", "preznt", { emoji: "🎁" }),
+  xm("snowflake", "płatek śniegu", "snołflejk", { emoji: "❄️" }),
+  xm("star", "gwiazda", "star", { emoji: "⭐" }),
+  xm("angel", "anioł", "ejndżel", { emoji: "👼" }),
+  xm("ball", "bombka", "bol", { draw: "bauble" }),
+  xm("candle", "świeca", "kendl", { emoji: "🕯️" }),
+  xm("mistletoe", "jemioła", "misltoł", { draw: "mistletoe" }),
+  xm("candy cane", "laska cukrowa", "kendi kejn", { draw: "candycane" }),
+  xm("carols", "kolędy", "kerolz", { emoji: "🎶" }),
 ];
 
 export const cardsOf = (unit: Unit): readonly Card[] => CARDS.filter((c) => unitOf(c.section) === unit);

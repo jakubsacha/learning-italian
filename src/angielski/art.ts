@@ -214,6 +214,25 @@ const ART_BASE = {
     <path ${O} fill="#eceff1" d="M26 6H74V94H26Z"/>
     <path ${O} fill="none" d="M26 36H74"/>
     <path ${O} fill="#90a4ae" d="M32 14H36V28H32ZM32 44H36V64H32Z"/>`,
+  bauble: `
+    <path ${O} fill="none" d="M50 6Q58 6 58 14"/>
+    <path ${O} fill="#ffca28" d="M42 14H58V24H42Z"/>
+    <circle ${O} fill="#e53935" cx="50" cy="58" r="34"/>
+    <path fill="none" stroke="#fff59d" stroke-width="4" stroke-linecap="round" d="M20 50Q35 62 50 50Q65 38 80 50M18 66Q34 78 50 66Q66 54 82 66"/>
+    <circle fill="#fff" opacity=".7" cx="38" cy="42" r="6"/>`,
+  candycane: `
+    <path fill="none" stroke="#23384d" stroke-width="20" stroke-linecap="round" d="M60 92V34Q60 14 42 14Q24 14 24 32"/>
+    <path fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" d="M60 92V34Q60 14 42 14Q24 14 24 32"/>
+    <path fill="none" stroke="#e53935" stroke-width="14" stroke-dasharray="7 8" d="M60 92V34Q60 14 42 14Q24 14 24 32"/>
+    <path ${O} fill="#43a047" d="M60 62Q44 52 40 62Q44 72 60 62ZM60 62Q76 52 80 62Q76 72 60 62Z"/>`,
+  mistletoe: `
+    <path ${O} fill="none" d="M50 6V30"/>
+    <path ${O} fill="#e53935" d="M40 22Q50 32 60 22Q56 34 50 30Q44 34 40 22Z"/>
+    <path ${O} fill="#66bb6a" d="M50 34Q22 30 14 52Q36 58 50 34Z"/>
+    <path ${O} fill="#43a047" d="M50 34Q78 30 86 52Q64 58 50 34Z"/>
+    <path ${O} fill="#81c784" d="M50 34Q36 56 44 80Q60 60 50 34Z"/>
+    <path ${O} fill="#66bb6a" d="M50 34Q66 58 60 84Q44 62 50 34Z"/>
+    <g fill="#fff" stroke="#23384d" stroke-width="2"><circle cx="46" cy="42" r="5"/><circle cx="56" cy="44" r="5"/><circle cx="50" cy="52" r="5"/></g>`,
 } satisfies Record<string, string>;
 
 /** Pokój w przekroju: ściana, podłoga, ewentualnie kafelki. */

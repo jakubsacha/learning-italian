@@ -14,6 +14,7 @@
   import Check from "./Check.svelte";
   import Have from "./Have.svelte";
   import HaveRules from "./HaveRules.svelte";
+  import Tree from "./Tree.svelte";
   import { untrack } from "svelte";
 
   type Props = { app: English };
@@ -50,7 +51,8 @@
     | "test"
     | "list"
     | "have"
-    | "haverules";
+    | "haverules"
+    | "tree";
   // Blok „Be / have got" nie ma fiszek — zaczyna od swojej ścieżki.
   let tab = $state<Tab>(untrack(() => (app.unit === "have" ? "have" : "cards")));
   /** Gramatyka z Unitu 2 zostaje przy nim; Unit 3 ma tylko swoje słówka i pokoje. */
@@ -80,10 +82,17 @@
               ["dialog", "🚪 Dialog"],
               ["test", "🏁 Test"],
             ]
-          : [
-              ["have", "🗺️ Ćwiczenia"],
-              ["haverules", "📒 Ściąga"],
-            ],
+          : app.unit === "have"
+            ? [
+                ["have", "🗺️ Ćwiczenia"],
+                ["haverules", "📒 Ściąga"],
+              ]
+            : [
+                ["cards", "🃏 Fiszki"],
+                ["game", "🎮 Gra"],
+                ["tree", "🎄 Choinka"],
+                ["list", "📖 Słówka"],
+              ],
   );
 
   const UNIT_LABEL: Readonly<Record<string, string>> = {
@@ -91,16 +100,18 @@
     "3": "Unit 3",
     there: "There is/are",
     have: "Be / have got",
+    xmas: "🎄 Christmas",
   };
 
   /** Zakładki, w których nie ma wyboru działów słówek — mają własny materiał. */
-  const OWN_MATERIAL: readonly Tab[] = ["point", "ask", "rooms", "where", "there", "dialog", "test", "have", "haverules"];
+  const OWN_MATERIAL: readonly Tab[] = ["point", "ask", "rooms", "where", "there", "dialog", "test", "have", "haverules", "tree"];
 
   const SOURCE: Readonly<Record<string, string>> = {
     "2": "Słówka z „Wordlist” Unit 2 · lekcje 2.1, 2.2, 2.4, 2.5",
     "3": "Unit 3 · pokoje i meble z zeszytu",
     there: "Unit 3 · Check yourself! i Practise More (s. 35–37)",
     have: "To be i have got · najpierw odróżnianie i odmiana, potem przeczenia i pytania",
+    xmas: "Słówka świąteczne z zeszytu · Merry Christmas! 🎄",
   };
 
   function setUnit(u: Unit): void {
@@ -122,7 +133,7 @@
   </div>
 
   <!-- Działy dotyczą słówek; wskazywanie, pytania i pokoje mają własne zadania. -->
-  {#if !OWN_MATERIAL.includes(tab)}
+  {#if !OWN_MATERIAL.includes(tab) && sectionsOf(app.unit).length > 1}
   <div class="chips-head">
     <span>Co ćwiczymy?</span>
     <button class="chip-all" aria-pressed={app.active.size === sectionsOf(app.unit).length} onclick={() => app.selectAll()}>
@@ -163,6 +174,8 @@
     <section class="en-panel" data-test="panel-test"><Check {app} /></section>
   {:else if tab === "have"}
     <section class="en-panel" data-test="panel-have"><Have {app} /></section>
+  {:else if tab === "tree"}
+    <section class="en-panel" data-test="panel-tree"><Tree {app} /></section>
   {:else if tab === "haverules"}
     <section class="en-panel" data-test="panel-haverules"><HaveRules /></section>
   {:else if tab === "rooms"}

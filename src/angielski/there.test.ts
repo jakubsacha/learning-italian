@@ -49,7 +49,7 @@ describe("słówka bloku There is / are", () => {
     expect(words("przyimki")).toEqual(["in", "on", "under", "behind", "in front of", "next to", "between"]);
     expect(sectionsOf("there")).toHaveLength(3);
     expect(cardsOf("there")).toHaveLength(21);
-    expect(SECTIONS).toHaveLength(10);
+    expect(SECTIONS).toHaveLength(11);
   });
 
   it("każde słówko ma rysunek, który istnieje", () => {

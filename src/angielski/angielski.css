@@ -83,6 +83,11 @@ body {
   border: 2px solid rgb(255 255 255 / 60%);
 }
 
+/* Nieparzysta liczba przycisków: ostatni na całą szerokość. */
+.units button:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+
 .units button[aria-pressed="true"] {
   background: var(--sun);
   border-color: var(--sun);
@@ -1314,6 +1319,52 @@ body {
 
 .rule-traps li {
   margin-bottom: 6px;
+}
+
+/* Choinka */
+.tree {
+  position: relative;
+  width: min(240px, 70%);
+  margin: 0 auto 10px;
+  aspect-ratio: 200 / 240;
+}
+
+.tree svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tree-star {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  transform: translate(-50%, -50%);
+  font-size: 42px;
+  filter: grayscale(1) brightness(1.4);
+  opacity: 0.7;
+  transition: filter 0.6s, opacity 0.6s, transform 0.6s;
+}
+
+.tree-star.lit {
+  filter: drop-shadow(0 0 10px #fff59d);
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+.orn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.orn .pic.small {
+  width: 34px;
+  height: 34px;
+}
+
+.orn .pic.emoji.small {
+  font-size: 28px;
 }
 
 /* Pokoje */
