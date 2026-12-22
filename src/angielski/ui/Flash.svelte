@@ -41,7 +41,7 @@
   function know(): void {
     if (current === undefined) return;
     app.setKnown(current, true);
-    app.addStars(1);
+    app.answer(current, true, { self: true });
     queue = queue.slice(1);
     flipped = false;
     if (queue.length === 0) burst += 1;
@@ -51,6 +51,7 @@
     if (current === undefined) return;
     const card = current;
     app.setKnown(card, false);
+    app.answer(card, false);
     if (!tricky.includes(card)) tricky = [...tricky, card];
     queue = again(queue);
     flipped = false;

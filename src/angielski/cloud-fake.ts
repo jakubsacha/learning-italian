@@ -4,6 +4,7 @@
  */
 
 import { validate } from "../adapters/supabase-sync.js";
+import type { Task } from "./daily.js";
 import { err, ok } from "../domain/types.js";
 import { decodeScore, type EnglishCloud, type Score } from "./cloud.js";
 
@@ -11,7 +12,7 @@ type FakeUser = { id: string; username: string; password: string };
 export type EnDb = {
   users: FakeUser[];
   progress: Record<string, unknown>;
-  scores: Record<string, { username: string; stars: number; week: string; week_stars: number; avatar?: string }>;
+  scores: Record<string, { username: string; stars: number; week: string; week_stars: number; avatar?: string; home?: unknown }>;
   /** Symulacja braku tabel w chmurze. */
   broken?: boolean;
 };
@@ -19,6 +20,7 @@ export type EnDb = {
 declare global {
   interface Window {
     __EN_DB?: EnDb;
+    __EN_TASK?: Task;
   }
 }
 
@@ -78,8 +80,12 @@ export function fakeCloud(): EnglishCloud | null {
         week: score.week,
         week_stars: score.weekStars,
         avatar: score.avatar,
+        home: JSON.parse(JSON.stringify(score.home)),
       };
       return ok(true as const);
+    },
+    async home(username) {
+      return ok(Object.values(db.scores).find((s) => s.username === username)?.home ?? null);
     },
     async scores() {
       if (db.broken === true) return err("Chmura nie jest jeszcze przygotowana.");

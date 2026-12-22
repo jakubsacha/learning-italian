@@ -36,7 +36,7 @@
     app.say(roomSentence(current).en);
     if (section === current.section) {
       right += 1;
-      app.addStars(1);
+      app.right();
     }
   }
 

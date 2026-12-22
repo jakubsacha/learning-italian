@@ -53,7 +53,7 @@
     app.say(current.full);
     if (given === current.answer) {
       right += 1;
-      app.addStars(1);
+      app.right();
     }
   }
 

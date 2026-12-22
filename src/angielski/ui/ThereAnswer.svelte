@@ -37,7 +37,7 @@
     app.say(`${q.question} ${q.answer}`);
     if (o === q.answer) {
       right += 1;
-      app.addStars(1);
+      app.right();
     }
   }
 

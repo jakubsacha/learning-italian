@@ -1370,7 +1370,7 @@ body {
 /* Widoki: nauka, nagrody, ranking, konto */
 .views {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, auto));
   gap: 4px;
   background: rgb(0 0 0 / 12%);
   padding: 4px;
@@ -1394,9 +1394,9 @@ body {
   color: var(--ink);
 }
 
-@media (max-width: 359px) {
+@media (max-width: 389px) {
   .views button {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
   }
 }
 
@@ -1508,7 +1508,9 @@ button.stars-count {
   border-radius: 18px;
   overflow: hidden;
   margin-bottom: 8px;
-  background: linear-gradient(180deg, #fff3e0 0 62%, #d7b98e 62% 100%);
+  --wall: #fff3e0;
+  --floor: #d7b98e;
+  --line: 62%;
   box-shadow: 0 6px 0 var(--sky-dark);
 }
 
@@ -1603,6 +1605,11 @@ button.stars-count {
 .pet-head-wear .pic.small {
   width: 64px;
   height: 64px;
+}
+
+/* Szalik bez bluzki ma się gdzie zmieścić. */
+.pet-neck:not(:empty) ~ .pet-torso {
+  min-height: 76px;
 }
 
 .pet-torso {
@@ -1726,15 +1733,21 @@ button.stars-count {
 }
 
 .room-scene.living {
-  background: linear-gradient(180deg, #dcedc8 0 62%, #c69c6d 62% 100%);
+  --wall: #dcedc8;
+  --floor: #c69c6d;
+  --line: 62%;
 }
 
 .room-scene.kitchen {
-  background: linear-gradient(180deg, #fff9c4 0 66%, #cfd8dc 66% 100%);
+  --wall: #fff9c4;
+  --floor: #cfd8dc;
+  --line: 66%;
 }
 
 .room-scene.bathroom {
-  background: linear-gradient(180deg, #d5f2fb 0 62%, #90b8c8 62% 100%);
+  --wall: #d5f2fb;
+  --floor: #90b8c8;
+  --line: 62%;
 }
 
 .pet-back {
@@ -1793,6 +1806,288 @@ button.stars-count {
 .pet-legs .pic.small {
   width: 78px;
   height: 78px;
+}
+
+/* Na dziś: zadanie dnia i powtórka */
+.today {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 0 var(--sky-dark);
+}
+
+.today-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 800;
+}
+
+.today p {
+  margin: 4px 0;
+  font-weight: 700;
+}
+
+.today .progress {
+  color: var(--ink);
+  margin: 6px 0;
+}
+
+.today .progress .bar {
+  background: #dcebf2;
+}
+
+.today-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.today-actions button {
+  flex: 1 1 130px;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.today-actions button:disabled {
+  background: #eceff1;
+  color: var(--muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.cheer {
+  position: fixed;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  z-index: 50;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+}
+
+.gain {
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+  margin: 10px 0;
+}
+
+.typing {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* Karmienie */
+.pet-says {
+  background: var(--sky-soft);
+  border-radius: 18px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tray button {
+  font-size: 2.4rem;
+  line-height: 1.2;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff8e1;
+}
+
+.tray button:disabled {
+  opacity: 0.3;
+}
+
+.feed-note {
+  font-weight: 800;
+  margin: 10px 0 4px;
+}
+
+.room-wall,
+.room-floor {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--line));
+  background: var(--wall);
+}
+
+.room-floor {
+  inset: var(--line) 0 0;
+  background: var(--floor);
+}
+
+.care {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 14px;
+  font-size: 1.15rem;
+}
+
+.care .off {
+  filter: grayscale(1);
+  opacity: 0.25;
+}
+
+.care-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.care-tip {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.play-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.play-answers button {
+  min-height: 48px;
+  border-radius: 14px;
+  background: #fff8e1;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.today-actions .pet-needs {
+  flex-basis: 100%;
+  background: #ffe0e0;
+}
+
+.paint {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 0 12px;
+  margin-bottom: 10px;
+}
+
+.paint summary {
+  padding: 12px 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.paint-on {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.paint-on button {
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--sky-soft);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.paint-on button[aria-pressed="true"] {
+  background: var(--sun);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 6px;
+}
+
+.swatches button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 2px;
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+.swatches button[aria-pressed="true"] {
+  outline: 3px solid var(--ok);
+}
+
+.swatches i {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+
+.swatches b {
+  font-size: 0.72rem;
+}
+
+.swatches small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.paint-reset {
+  display: block;
+  margin: 4px auto;
+  min-height: 44px;
+  color: var(--muted);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Odwiedziny */
+.visit-btn {
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: 6px;
+  border-radius: 12px;
+  background: var(--sky-soft);
+  font-size: 1.3rem;
+}
+
+.back {
+  min-height: 44px;
+  color: #fff;
+  font-weight: 800;
+}
+
+.visit-title {
+  color: #fff;
+  text-align: center;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
 }
 
 /* Quiz przed zakupem */
@@ -1868,6 +2163,7 @@ button.stars-count {
   margin: 0 0 8px;
 }
 
+.typing input,
 .buy-quiz input {
   width: 100%;
   box-sizing: border-box;

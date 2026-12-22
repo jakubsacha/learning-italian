@@ -4,8 +4,10 @@
 -->
 <script lang="ts">
   import type { English } from "../app.svelte.js";
-  import { ROOMS, ROOM_ITEMS, UPGRADES, levelOf, nextUpgrade, roomSentence, type RoomId } from "../rewards.js";
+  import { ROOM_ITEMS, itemName, nextUpgrade, paintSentence, roomSentence, type RoomId } from "../rewards.js";
   import { upgradeQuiz, type QuizItem } from "../shop-quiz.js";
+  import Paint from "./Paint.svelte";
+  import RoomScene from "./RoomScene.svelte";
   import BuyQuiz from "./BuyQuiz.svelte";
   import Picture from "./Picture.svelte";
   import Confetti from "../../ui/Confetti.svelte";
@@ -24,18 +26,12 @@
   const pool: readonly QuizItem[] = ROOM_ITEMS.map((i) => ({ ...i, art: { draw: i.art } }));
   const here = $derived(ROOM_ITEMS.filter((i) => i.room === room));
   const owned = $derived(here.filter((i) => app.rewards.room.includes(i.id)));
-  const sentence = $derived(roomSentence(app.rewards, room));
-  const countIn = (id: RoomId): string => {
-    const all = ROOM_ITEMS.filter((i) => i.room === id);
-    return `${all.filter((i) => app.rewards.room.includes(i.id)).length}/${all.length}`;
-  };
-
-  function go(id: RoomId): void {
-    room = id;
+  const sentence = $derived(`${roomSentence(app.rewards, room)} ${paintSentence(app.rewards, room)}`.trim());
+  // Komunikat ze sklepiku dotyczy pokoju, w którym się pojawił.
+  $effect(() => {
+    void room;
     note = "";
-    label = null;
-    app.say(ROOMS.find((r) => r.id === id)?.en ?? "");
-  }
+  });
 
   function ask(id: string): void {
     const item = pool.find((i) => i.id === id);
@@ -70,16 +66,6 @@
       label = id;
     }
   }
-
-  const nameOf = (id: string, en: string): string => {
-    const level = levelOf(app.rewards, id);
-    return level > 0 ? `${UPGRADES[level - 1]?.en ?? ""} ${en}` : en;
-  };
-
-  function tap(id: string, en: string): void {
-    label = id;
-    app.say(en);
-  }
 </script>
 
 <Confetti {burst} />
@@ -89,37 +75,12 @@
   <BuyQuiz {app} item={q.item} pool={q.pool} onpass={() => (q.upgrade ? upgrade(q.id, q.item.en) : buy(q.id))} onclose={() => (asking = null)} />
 {/if}
 
-<div class="rooms-nav" role="group" aria-label="Pokoje">
-  {#each ROOMS as r (r.id)}
-    <button aria-pressed={room === r.id} data-room={r.id} onclick={() => go(r.id)}>
-      <span>{r.icon}</span><b>{r.en}</b><small>{countIn(r.id)}</small>
-    </button>
-  {/each}
-</div>
-
-<div class="room-scene {room}" data-test="room" data-items={owned.length}>
-  {#each owned as i (i.id)}
-    <button
-      class="room-item level-{levelOf(app.rewards, i.id)}"
-      data-level={levelOf(app.rewards, i.id)}
-      style="left:{i.x}%;top:{i.y}%;width:{i.w}%"
-      data-item={i.id}
-      onclick={() => tap(i.id, nameOf(i.id, i.en))}
-      aria-label={nameOf(i.id, i.en)}
-    >
-      <Picture art={{ draw: i.art }} size="small" />
-      {#if levelOf(app.rewards, i.id) > 0}
-        <span class="room-spark" aria-hidden="true">{UPGRADES[levelOf(app.rewards, i.id) - 1]?.icon}</span>
-      {/if}
-      {#if label === i.id}<span class="room-label">{nameOf(i.id, i.en)}</span>{/if}
-    </button>
-  {/each}
-  {#if owned.length === 0}<p class="room-empty">Pusty pokój… Kup pierwszą rzecz! 🛒</p>{/if}
-</div>
+<RoomScene rewards={app.rewards} bind:room bind:label say={(t) => app.say(t)} empty="Pusty pokój… Kup pierwszą rzecz! 🛒" />
 <p class="pet-sentence" data-test="room-sentence">
   {sentence}
   <button class="say-mini" aria-label="Przeczytaj" onclick={() => app.say(sentence)}>🔊</button>
 </p>
+<Paint {app} {room} />
 {#if note !== ""}<p class="shop-note" data-test="shop-note">{note}</p>{/if}
 
 {#if owned.length > 0}<p class="shop-tip">⬆️ To, co już masz, możesz ulepszyć: new ✨, a potem cool 🌟</p>{/if}
@@ -133,7 +94,7 @@
     <button class="shop-item" class:owned={done} class:have={has} disabled={done} data-buy={i.id} onclick={() => ask(i.id)}>
       <Picture art={{ draw: i.art }} size="small" />
       <b>{i.pl}</b>
-      <small class="en-name">{has ? nameOf(i.id, i.en) : "???"}</small>
+      <small class="en-name">{has ? itemName(app.rewards, i) : "???"}</small>
       <span class="price" class:short={!done && app.balance < cost}>{done ? "🌟 max" : has ? `⬆️ ⭐ ${cost}` : `⭐ ${cost}`}</span>
     </button>
   {/each}

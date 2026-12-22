@@ -5,10 +5,10 @@
   import Pet from "./Pet.svelte";
   import Avatars from "./Avatars.svelte";
 
-  type Props = { app: English };
-  let { app }: Props = $props();
+  type Part = "room" | "pet" | "avatar";
+  type Props = { app: English; part?: Part };
+  let { app, part = $bindable("room") }: Props = $props();
 
-  let part = $state<"room" | "pet" | "avatar">("room");
 </script>
 
 <p class="rewards-intro">

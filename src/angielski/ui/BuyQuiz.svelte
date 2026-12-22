@@ -32,6 +32,7 @@
 
   function answer(a: string): void {
     if (wrong || a.trim() === "") return;
+    app.remember(bare(item.en), isRight(item, a));
     if (isRight(item, a)) {
       missed.delete(key);
       onpass();

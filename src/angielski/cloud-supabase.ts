@@ -23,6 +23,10 @@ const describe = (e: { message: string; code?: string }): string =>
     ? "Chmura nie jest jeszcze przygotowana (trzeba uruchomić supabase-angielski.sql)."
     : "Błąd chmury: " + e.message;
 
+/** Kolumna `home` doszła później: dopóki jej nie ma w bazie, reszta zapisu ma działać bez niej. */
+const noHomeColumn = (e: { message: string; code?: string }): boolean =>
+  (e.code === "PGRST204" || e.code === "42703") && /\bhome\b/.test(e.message);
+
 export async function supabaseCloud(): Promise<EnglishCloud> {
   const { createClient } = await import("@supabase/supabase-js");
   const sb: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -81,7 +85,7 @@ export async function supabaseCloud(): Promise<EnglishCloud> {
       const at = new Date().toISOString();
       const p = await sb.from("english_progress").upsert({ user_id: user.id, state, updated_at: at });
       if (p.error !== null) return err(describe(p.error));
-      const s = await sb.from("english_scores").upsert({
+      const row = {
         user_id: user.id,
         username: nickOf(user),
         stars: score.stars,
@@ -89,8 +93,18 @@ export async function supabaseCloud(): Promise<EnglishCloud> {
         week_stars: score.weekStars,
         avatar: score.avatar,
         updated_at: at,
-      });
+      };
+      let s = await sb.from("english_scores").upsert({ ...row, home: score.home });
+      if (s.error !== null && noHomeColumn(s.error)) s = await sb.from("english_scores").upsert(row);
       return s.error === null ? ok(true as const) : err(describe(s.error));
+    },
+
+    async home(username) {
+      const { data, error } = await sb.from("english_scores").select("home").eq("username", username).maybeSingle();
+      if (error !== null) {
+        return err(noHomeColumn(error) ? "Odwiedziny zadziałają po ponownym uruchomieniu supabase-angielski.sql." : describe(error));
+      }
+      return ok((data as { home?: unknown } | null)?.home ?? null);
     },
 
     async scores() {

@@ -50,7 +50,7 @@
     if (word === answerOf(current)) {
       right += 1;
       streak += 1;
-      app.addStars(1);
+      app.right();
       if (streak % 5 === 0) burst += 1;
     } else streak = 0;
   }

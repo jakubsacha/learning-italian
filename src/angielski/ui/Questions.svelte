@@ -58,7 +58,7 @@
     done = ok;
     if (ok) {
       right += 1;
-      app.addStars(1);
+      app.right();
     }
   }
 

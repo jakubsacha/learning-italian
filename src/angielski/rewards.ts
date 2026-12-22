@@ -177,10 +177,46 @@ export const AVATARS: readonly Avatar[] = [
 
 export const avatarEmoji = (id: string): string => AVATARS.find((a) => a.id === id)?.emoji ?? "⭐";
 
-/** Jedzenie podnosi humor zwierzątka; humor spada o jedno serduszko dziennie. */
+/**
+ * Opieka: najedzenie 🍗 i humor ❤️ (po 0–5) spadają z czasem. Karmienie kosztuje
+ * gwiazdki, zabawa jest za darmo. Głodne zwierzątko smutnieje dwa razy szybciej,
+ * ale nigdy nie ucieka ani nie choruje — zawsze da się je rozweselić.
+ */
 export const FOOD_PRICE = 2;
-export const FOOD_HEARTS = 2;
-export const MAX_HEARTS = 5;
+export const FOOD_STEP = 2;
+export const MAX_CARE = 5;
+const HOUR = 3_600_000;
+export const FOOD_EVERY = 6 * HOUR;
+export const HEART_EVERY = 8 * HOUR;
+
+/** Kolory ścian i podłóg: raz kupiony działa we wszystkich pokojach. */
+export type Colour = {
+  readonly id: string;
+  readonly pl: string;
+  readonly emoji: string;
+  readonly price: number;
+  readonly wall: string;
+  readonly floor: string;
+};
+
+export const COLOURS: readonly Colour[] = [
+  { id: "white", pl: "biały", emoji: "⚪", price: 4, wall: "#fdfdfd", floor: "#e6e6e6" },
+  { id: "yellow", pl: "żółty", emoji: "🟡", price: 5, wall: "#fff3a3", floor: "#e6c84f" },
+  { id: "blue", pl: "niebieski", emoji: "🔵", price: 5, wall: "#b9defa", floor: "#5b94c9" },
+  { id: "green", pl: "zielony", emoji: "🟢", price: 5, wall: "#c6e8bd", floor: "#74ab6a" },
+  { id: "pink", pl: "różowy", emoji: "🌸", price: 6, wall: "#fbcfe0", floor: "#dd8fae" },
+  { id: "orange", pl: "pomarańczowy", emoji: "🟠", price: 6, wall: "#ffd6a8", floor: "#dd9550" },
+  { id: "red", pl: "czerwony", emoji: "🔴", price: 7, wall: "#f2a29b", floor: "#b8524a" },
+  { id: "purple", pl: "fioletowy", emoji: "🟣", price: 7, wall: "#dcc8f2", floor: "#9576bd" },
+  { id: "brown", pl: "brązowy", emoji: "🟤", price: 7, wall: "#dcc3aa", floor: "#94694a" },
+  { id: "grey", pl: "szary", emoji: "🐘", price: 8, wall: "#d5dadd", floor: "#8f999f" },
+  { id: "black", pl: "czarny", emoji: "⚫", price: 12, wall: "#59616b", floor: "#353b43" },
+  { id: "silver", pl: "srebrny", emoji: "🥈", price: 20, wall: "linear-gradient(120deg,#f4f6f8,#b9c2ca,#f4f6f8)", floor: "linear-gradient(120deg,#a9b3bb,#dfe5e9,#a9b3bb)" },
+  { id: "gold", pl: "złoty", emoji: "🥇", price: 30, wall: "linear-gradient(120deg,#fff0b3,#eec64f,#fff0b3)", floor: "linear-gradient(120deg,#d9a92c,#f8de85,#d9a92c)" },
+];
+
+export type Surface = "wall" | "floor";
+export type Paint = Readonly<Partial<Record<RoomId, Readonly<Partial<Record<Surface, string>>>>>>;
 
 /**
  * Ulepszenia rzeczy w domu: zwykła → nowa ✨ → fajna 🌟. Przymiotniki są z Unitu 2,
@@ -198,9 +234,14 @@ export type RewardsState = {
   readonly closet: readonly string[];
   readonly wearing: readonly string[];
   readonly pet: PetKind | null;
-  /** Serduszka w dniu `heartsDay`; dziś jest ich mniej o liczbę dni od tamtej pory. */
+  /** Stan w chwilach `foodAt` i `heartsAt` (ms); teraz jest mniejszy — patrz `careNow`. */
+  readonly food: number;
+  readonly foodAt: number;
   readonly hearts: number;
-  readonly heartsDay: string;
+  readonly heartsAt: number;
+  /** Kupione kolory i to, co czym pomalowano. */
+  readonly colours: readonly string[];
+  readonly paint: Paint;
   /** Ile gwiazdek poszło na jedzenie (meble i ubrania liczą się z listy posiadanych). */
   readonly foodSpent: number;
   /** Kupione awatary i ten wybrany (darmowa gwiazdka jest zawsze). */
@@ -216,8 +257,12 @@ export const EMPTY_REWARDS: RewardsState = {
   closet: [],
   wearing: [],
   pet: null,
+  food: 0,
+  foodAt: 0,
   hearts: 0,
-  heartsDay: "",
+  heartsAt: 0,
+  colours: [],
+  paint: {},
   foodSpent: 0,
   avatars: [],
   avatar: "star",
@@ -243,7 +288,7 @@ export function nextUpgrade(r: RewardsState, item: RoomItem): { en: string; pl: 
 
 /** Ile gwiazdek wydano łącznie. */
 export const spentOf = (r: RewardsState): number =>
-  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + upgradesSpent(r) + r.foodSpent;
+  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + price(COLOURS, r.colours) + upgradesSpent(r) + r.foodSpent;
 
 /** Czy awatar jest dostępny: darmowy albo kupiony. */
 export const ownsAvatar = (r: RewardsState, id: string): boolean =>
@@ -257,7 +302,8 @@ export const balanceOf = (earned: number, r: RewardsState): number => Math.max(0
 export const dayKey = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-const dayNumber = (key: string): number => {
+/** Numer dnia (do liczenia różnic); `NaN`, gdy to nie data. */
+export const dayNumber = (key: string): number => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
   if (m === null) return Number.NaN;
   return Math.round(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86_400_000);
@@ -325,39 +371,85 @@ export function buyAvatar(r: RewardsState, earned: number, id: string, now: numb
   return { ok: true, state: { ...r, avatars: [...r.avatars, id], avatar: id, at: now } };
 }
 
-export const choosePet = (r: RewardsState, pet: PetKind, now: number): RewardsState => ({ ...r, pet, at: now });
-
-/** Serduszka dziś: tyle, ile było, minus po jednym za każdy dzień bez jedzenia. */
-export function heartsNow(r: RewardsState, today: string): number {
-  if (r.heartsDay === "") return 0;
-  const days = dayNumber(today) - dayNumber(r.heartsDay);
-  return Number.isFinite(days) ? Math.max(0, Math.min(MAX_HEARTS, r.hearts - Math.max(0, days))) : 0;
+/** Nowy kolor od razu trafia na wskazaną ścianę albo podłogę; kupiony maluje za darmo. */
+export function paintRoom(r: RewardsState, earned: number, id: string, room: RoomId, on: Surface, now: number): Buy {
+  const c = COLOURS.find((x) => x.id === id);
+  if (c === undefined) return { ok: false, why: "Nie ma takiego koloru." };
+  const has = r.colours.includes(id);
+  if (!has && balanceOf(earned, r) < c.price) return { ok: false, why: `Brakuje ${c.price - balanceOf(earned, r)} ⭐.` };
+  const paint: Paint = { ...r.paint, [room]: { ...r.paint[room], [on]: id } };
+  return { ok: true, state: { ...r, colours: has ? r.colours : [...r.colours, id], paint, at: now } };
 }
 
-export function feed(r: RewardsState, earned: number, today: string, now: number): Buy {
+/** Powrót do zwykłych kolorów pokoju. */
+export const unpaint = (r: RewardsState, room: RoomId, now: number): RewardsState => ({
+  ...r,
+  paint: { ...r.paint, [room]: {} },
+  at: now,
+});
+
+/** Zdanie o kolorach — „The walls are pink and the floor is blue." Puste, gdy nic nie pomalowano. */
+export function paintSentence(r: RewardsState, room: RoomId): string {
+  const { wall, floor } = r.paint[room] ?? {};
+  if (wall !== undefined && floor !== undefined) return `The walls are ${wall} and the floor is ${floor}.`;
+  if (wall !== undefined) return `The walls are ${wall}.`;
+  return floor === undefined ? "" : `The floor is ${floor}.`;
+}
+
+/** Pierwsze zwierzątko przychodzi w niezłej formie; zmiana na inne niczego nie resetuje. */
+export const choosePet = (r: RewardsState, pet: PetKind, now: number): RewardsState =>
+  r.pet === null && r.foodAt === 0 ? { ...r, pet, food: 3, hearts: 3, foodAt: now, heartsAt: now, at: now } : { ...r, pet, at: now };
+
+export type Care = Pick<RewardsState, "food" | "foodAt" | "hearts" | "heartsAt">;
+
+/** Najedzenie i humor w tej chwili, razem z momentem, od którego liczy się następny spadek. */
+export function careNow(r: RewardsState, now: number): Care {
+  const steps = Math.max(0, Math.floor((now - r.foodAt) / FOOD_EVERY));
+  const food = Math.max(0, r.food - steps);
+  const emptyAt = r.foodAt + r.food * FOOD_EVERY;
+  let hearts = r.hearts;
+  let t = r.heartsAt;
+  while (hearts > 0) {
+    const next = t + (t >= emptyAt ? HEART_EVERY / 2 : HEART_EVERY);
+    if (next > now) break;
+    t = next;
+    hearts -= 1;
+  }
+  return { food, foodAt: food === 0 ? now : r.foodAt + steps * FOOD_EVERY, hearts, heartsAt: hearts === 0 ? now : t };
+}
+
+export function feed(r: RewardsState, earned: number, now: number): Buy {
   if (r.pet === null) return { ok: false, why: "Najpierw wybierz zwierzątko." };
-  const hearts = heartsNow(r, today);
-  if (hearts >= MAX_HEARTS) return { ok: false, why: "Jest już najedzone! 💖" };
+  const care = careNow(r, now);
+  if (care.food >= MAX_CARE) return { ok: false, why: "Jest już najedzone! 🍗" };
   if (balanceOf(earned, r) < FOOD_PRICE) return { ok: false, why: `Brakuje ${FOOD_PRICE - balanceOf(earned, r)} ⭐.` };
-  return {
-    ok: true,
-    state: {
-      ...r,
-      hearts: Math.min(MAX_HEARTS, hearts + FOOD_HEARTS),
-      heartsDay: today,
-      foodSpent: r.foodSpent + FOOD_PRICE,
-      at: now,
-    },
-  };
+  const food = Math.min(MAX_CARE, care.food + FOOD_STEP);
+  return { ok: true, state: { ...r, ...care, food, foodSpent: r.foodSpent + FOOD_PRICE, at: now } };
 }
+
+/** Zabawa: za darmo, jedno serduszko za dobrą odpowiedź. */
+export function play(r: RewardsState, now: number): Buy {
+  if (r.pet === null) return { ok: false, why: "Najpierw wybierz zwierzątko." };
+  const care = careNow(r, now);
+  if (care.hearts >= MAX_CARE) return { ok: false, why: "Jest bardzo szczęśliwe! 💖" };
+  return { ok: true, state: { ...r, ...care, hearts: care.hearts + 1, at: now } };
+}
+
+/** Co zwierzątko mówi o sobie — z „to be". */
+export const petMood = (c: Pick<Care, "food" | "hearts">): { en: string; needs: "food" | "play" | null } =>
+  c.food <= 1
+    ? { en: "I'm hungry!", needs: "food" }
+    : c.hearts <= 1
+      ? { en: "I'm sad. Play with me!", needs: "play" }
+      : { en: c.food >= 4 && c.hearts >= 4 ? "I'm very happy!" : "I'm happy!", needs: null };
 
 /** Zdanie o zwierzątku — z „have got", także w przeczeniu. */
-export function petSentence(r: RewardsState): string {
+export function petSentence(r: RewardsState, whose = "My"): string {
   const pet = r.pet ?? "cat";
   const worn = CLOTHES.filter((c) => r.wearing.includes(c.id)).map((c) => c.en);
-  if (worn.length === 0) return `My ${pet} hasn't got any clothes.`;
+  if (worn.length === 0) return `${whose} ${pet} hasn't got any clothes.`;
   const list = worn.length === 1 ? (worn[0] ?? "") : `${worn.slice(0, -1).join(", ")} and ${worn[worn.length - 1] ?? ""}`;
-  return `My ${pet} has got ${list}.`;
+  return `${whose} ${pet} has got ${list}.`;
 }
 
 /** Zdanie o pokoju — z „there is / there isn't". */
@@ -372,11 +464,39 @@ export function roomSentence(r: RewardsState, room: RoomId = "bedroom"): string 
   return `There is ${items.slice(0, -1).join(", ")} and ${items[items.length - 1] ?? ""} ${where}.`;
 }
 
+const named = (x: RoomItem, level: number): string => (level > 0 ? `${UPGRADES[level - 1]?.en ?? ""} ${x.en}` : x.en);
+
+/** Nazwa rzeczy razem z ulepszeniem: „bed", „new bed". */
+export const itemName = (r: RewardsState, x: RoomItem): string => named(x, levelOf(r, x.id));
+
 /** „a bed", „an armchair", „a new armchair"; lampki to liczba mnoga — „some lights". */
 function withArticle(x: RoomItem, level: number): string {
-  const name = level > 0 ? `${UPGRADES[level - 1]?.en ?? ""} ${x.en}` : x.en;
+  const name = named(x, level);
   if (x.id === "lights") return `some ${name}`;
   return /^[aeiou]/.test(name) ? `an ${name}` : `a ${name}`;
+}
+
+/** Dom pokazywany innym: meble, ulepszenia i zwierzątko w stroju — nic o wydatkach. */
+export type Home = Pick<RewardsState, "room" | "levels" | "pet" | "wearing" | "paint">;
+
+export const homeOf = (r: RewardsState): Home => ({ room: r.room, levels: r.levels, pet: r.pet, wearing: r.wearing, paint: r.paint });
+
+/** Cudzy dom z chmury, sprawdzony tak samo jak własny zapis; `null`, gdy nic tam nie ma. */
+export function decodeHome(raw: unknown): RewardsState | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const r = decodeRewards({ ...raw, closet: (raw as Record<string, unknown>)["wearing"], colours: COLOURS.map((c) => c.id) });
+  return r.room.length === 0 && r.pet === null ? null : r;
+}
+
+const listed = (items: readonly string[]): string =>
+  items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1] ?? ""}`;
+
+/** Zdanie o cudzym pokoju — z „has got / hasn't got". */
+export function visitSentence(who: string, r: RewardsState, room: RoomId): string {
+  const name = who.charAt(0).toUpperCase() + who.slice(1);
+  const where = `in the ${ROOMS.find((x) => x.id === room)?.en ?? "room"}`;
+  const items = ROOM_ITEMS.filter((x) => x.room === room && r.room.includes(x.id)).map((x) => withArticle(x, levelOf(r, x.id)));
+  return items.length === 0 ? `${name} hasn't got any furniture ${where}.` : `${name} has got ${listed(items)} ${where}.`;
 }
 
 /* ---------- Odczyt i scalanie ---------- */
@@ -403,8 +523,9 @@ function decodeBase(raw: object): RewardsState {
     closet,
     wearing,
     pet,
-    hearts: Math.min(MAX_HEARTS, Math.floor(num(r["hearts"]))),
-    heartsDay: typeof r["heartsDay"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r["heartsDay"]) ? r["heartsDay"] : "",
+    ...decodeCare(r),
+    colours: ids(r["colours"], COLOURS),
+    paint: decodePaint(r["paint"], ids(r["colours"], COLOURS)),
     foodSpent: Math.floor(num(r["foodSpent"])),
     avatars: ids(r["avatars"], AVATARS).filter((a) => (AVATARS.find((x) => x.id === a)?.price ?? 0) > 0),
     avatar: "star",
@@ -430,6 +551,31 @@ const mergeLevels = (a: RewardsState, b: RewardsState): Record<string, number> =
   return out;
 };
 
+/** Starszy zapis miał tylko serduszka z dnia `heartsDay` — z nich bierze się też najedzenie. */
+function decodeCare(r: Record<string, unknown>): Care {
+  const level = (v: unknown): number => Math.min(MAX_CARE, Math.floor(num(v)));
+  const hearts = level(r["hearts"]);
+  if (typeof r["foodAt"] === "number") return { food: level(r["food"]), foodAt: num(r["foodAt"]), hearts, heartsAt: num(r["heartsAt"]) };
+  const day = typeof r["heartsDay"] === "string" ? dayNumber(r["heartsDay"]) : Number.NaN;
+  const at = Number.isNaN(day) ? 0 : day * 86_400_000 + 12 * HOUR;
+  return { food: hearts, foodAt: at, hearts, heartsAt: at };
+}
+
+function decodePaint(raw: unknown, owned: readonly string[]): Paint {
+  if (typeof raw !== "object" || raw === null) return {};
+  const out: Partial<Record<RoomId, Partial<Record<Surface, string>>>> = {};
+  for (const { id } of ROOMS) {
+    const p = (raw as Record<string, unknown>)[id];
+    if (typeof p !== "object" || p === null) continue;
+    const { wall, floor } = p as Record<string, unknown>;
+    out[id] = {
+      ...(typeof wall === "string" && owned.includes(wall) ? { wall } : {}),
+      ...(typeof floor === "string" && owned.includes(floor) ? { floor } : {}),
+    };
+  }
+  return out;
+}
+
 /** Wybrany awatar — tylko taki, który wolno mieć; inaczej darmowa gwiazdka. */
 const decodeChosen = (raw: unknown, base: RewardsState): RewardsState => {
   const chosen = typeof raw === "string" && ownsAvatar(base, raw) ? raw : "star";
@@ -449,8 +595,12 @@ export function mergeRewards(a: RewardsState, b: RewardsState): RewardsState {
     closet,
     wearing: newer.wearing.filter((w) => closet.includes(w)),
     pet: newer.pet ?? a.pet ?? b.pet,
+    food: newer.food,
+    foodAt: newer.foodAt,
     hearts: newer.hearts,
-    heartsDay: newer.heartsDay,
+    heartsAt: newer.heartsAt,
+    colours: [...new Set([...a.colours, ...b.colours])],
+    paint: newer.paint,
     foodSpent: Math.max(a.foodSpent, b.foodSpent),
     avatars: [...new Set([...a.avatars, ...b.avatars])],
     avatar: newer.avatar,

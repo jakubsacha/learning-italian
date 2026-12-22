@@ -22,6 +22,8 @@
   let streak = $state(0);
   let best = $state(0);
   let burst = $state(0);
+  /** Gwiazdki za bieżącą odpowiedź: 2 za przypomniane, 0 za świetnie znane. */
+  let gain = $state(1);
 
   const current = $derived(round[index]);
   const finished = $derived(round.length > 0 && index >= round.length);
@@ -47,11 +49,11 @@
     if (picked !== null || current === undefined) return;
     picked = c;
     app.say(current.en);
+    gain = app.answer(current, c === current);
     if (c === current) {
       right += 1;
       streak += 1;
       best = Math.max(best, streak);
-      app.addStars(1);
       if (streak % 5 === 0) burst += 1;
       setTimeout(next, 900);
     } else streak = 0;
@@ -104,6 +106,9 @@
       >
     {/each}
   </div>
+  {#if picked === current && gain !== 1}
+    <p class="gain" data-test="gain">{gain === 2 ? "🔁 Przypomniane! +2 ⭐" : "To już świetnie znasz! Gwiazdki czekają w trudniejszych słówkach."}</p>
+  {/if}
   {#if picked !== null && picked !== current}
     <button class="big-btn show" data-test="game-next" onclick={next}>Dalej ➜</button>
   {/if}

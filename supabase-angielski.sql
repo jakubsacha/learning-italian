@@ -55,5 +55,13 @@ create policy "english_scores own update" on public.english_scores
 alter table public.english_scores add column if not exists avatar text not null default 'star'
   check (avatar ~ '^[a-z]{1,20}$');
 
+-- Dom do odwiedzania: kupione meble, ulepszenia i zwierzątko w stroju. Widzą go wszyscy
+-- zalogowani, tak jak ranking. Dodane później — stąd osobno.
+alter table public.english_scores add column if not exists home jsonb
+  check (home is null or length(home::text) < 6000);
+
+-- Żeby API od razu zobaczyło nową kolumnę.
+notify pgrst, 'reload schema';
+
 create index if not exists english_scores_stars on public.english_scores (stars desc);
 create index if not exists english_scores_week on public.english_scores (week, week_stars desc);

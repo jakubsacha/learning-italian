@@ -32,7 +32,12 @@ const base = (() => {
 
 let sync: CloudSync | null = null;
 const store = observed(base, () => sync?.schedule());
-const app = new English({ store, speech: webSpeech(window.speechSynthesis, "en-GB") });
+const app = new English({
+  store,
+  speech: webSpeech(window.speechSynthesis, "en-GB"),
+  // Zadanie dnia zależy od daty, więc w testach podstawiamy je sami.
+  ...(UNDER_TEST ? { taskFor: () => window.__EN_TASK ?? { unit: null, goal: 9999, label: "test" } } : {}),
+});
 sync = new CloudSync(store, app);
 void sync.connect(loadCloud().catch(() => null));
 

@@ -105,6 +105,11 @@ export class CloudSync {
     await this.push();
   }
 
+  async home(username: string): Promise<Result<unknown>> {
+    if (this.#cloud === null) return { ok: false, error: "Chmura jest niedostępna." };
+    return this.#cloud.home(username);
+  }
+
   async scores(): Promise<Result<readonly Score[]>> {
     if (this.#cloud === null) return { ok: false, error: "Chmura jest niedostępna." };
     return this.#cloud.scores();

@@ -3,6 +3,7 @@
   import type { English } from "../app.svelte.js";
   import type { CloudSync } from "../sync.svelte.js";
   import { ranking, type Score } from "../cloud.js";
+  import Visit from "./Visit.svelte";
   import { avatarEmoji } from "../rewards.js";
 
   type Props = { app: English; sync: CloudSync; onaccount: () => void };
@@ -12,6 +13,7 @@
   let scores = $state<readonly Score[]>([]);
   let error = $state("");
   let loading = $state(false);
+  let visiting = $state<Score | null>(null);
 
   const rows = $derived(ranking(scores, kind, app.currentWeek()));
   const MEDAL = ["🥇", "🥈", "🥉"];
@@ -42,6 +44,8 @@
     <p>Załóż konto albo zaloguj się, żeby zobaczyć, ile gwiazdek zbierają inni.</p>
     <button class="big-btn good" onclick={onaccount}>👤 Załóż konto / zaloguj się</button>
   </div>
+{:else if visiting !== null}
+  <Visit {app} {sync} who={visiting.username} avatar={visiting.avatar} onclose={() => (visiting = null)} />
 {:else}
   <div class="dir" role="group" aria-label="Ranking">
     <button aria-pressed={kind === "week"} data-test="rank-week" onclick={() => (kind = "week")}>📅 Ten tydzień</button>
@@ -59,9 +63,11 @@
           <span class="avatar-emoji small" data-test="row-avatar">{avatarEmoji(r.avatar)}</span>
           <b>{r.username}</b>
           <span class="pts">⭐ {kind === "all" ? r.stars : r.weekStars}</span>
+          <button class="visit-btn" data-test="visit-open" aria-label="Odwiedź dom: {r.username}" onclick={() => (visiting = r)}>🏠</button>
         </li>
       {/each}
     </ol>
+    <p class="shop-tip">Dotknij 🏠, żeby odwiedzić czyjś dom.</p>
   {/if}
   <button class="parent-unlock dark" data-test="ranking-refresh" onclick={() => void load()}>🔄 Odśwież</button>
 {/if}

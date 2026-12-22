@@ -8,12 +8,16 @@
 import type { KeyValueStore } from "../ports/storage.js";
 import { memoryStore } from "../storage/stores.js";
 import { EXERCISES, type HaveProgress } from "./have.js";
-import { mergeRewards, type RewardsState } from "./rewards.js";
+import { mergeDaily, type Daily } from "./daily.js";
+import { mergeMemory, type Memory } from "./memory.js";
+import { homeOf, mergeRewards, type Home, type RewardsState } from "./rewards.js";
 import {
   KEYS,
   readCheck,
+  readDaily,
   readHave,
   readKnown,
+  readMemory,
   readRewards,
   readStars,
   readWeek,
@@ -29,6 +33,8 @@ export type Snapshot = {
   readonly have: HaveProgress;
   readonly week: WeekStars;
   readonly rewards: RewardsState;
+  readonly memory: Memory;
+  readonly daily: Daily;
 };
 
 export function fromStore(store: KeyValueStore): Snapshot {
@@ -40,6 +46,8 @@ export function fromStore(store: KeyValueStore): Snapshot {
     have: readHave(store),
     week: readWeek(store),
     rewards: readRewards(store),
+    memory: readMemory(store),
+    daily: readDaily(store),
   };
 }
 
@@ -50,6 +58,8 @@ export function toStore(store: KeyValueStore, s: Snapshot): void {
   store.write(KEYS.have, s.have);
   store.write(KEYS.week, s.week);
   store.write(KEYS.rewards, s.rewards);
+  store.write(KEYS.memory, s.memory);
+  store.write(KEYS.daily, s.daily);
 }
 
 /** Odczyt zapisu z chmury tymi samymi, odpornymi na śmieci czytnikami co lokalnie. */
@@ -63,6 +73,8 @@ export function decodeSnapshot(raw: unknown): Snapshot | null {
   mem.write(KEYS.have, r["have"]);
   mem.write(KEYS.week, r["week"]);
   mem.write(KEYS.rewards, r["rewards"]);
+  mem.write(KEYS.memory, r["memory"]);
+  mem.write(KEYS.daily, r["daily"]);
   return fromStore(mem);
 }
 
@@ -91,6 +103,8 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
     },
     week,
     rewards: mergeRewards(a.rewards, b.rewards),
+    memory: mergeMemory(a.memory, b.memory),
+    daily: mergeDaily(a.daily, b.daily),
   };
 }
 
@@ -98,9 +112,10 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
 export const scoreOf = (
   s: Snapshot,
   currentWeek: string,
-): { stars: number; week: string; weekStars: number; avatar: string } => ({
+): { stars: number; week: string; weekStars: number; avatar: string; home: Home } => ({
   stars: s.stars,
   week: currentWeek,
   weekStars: s.week.k === currentWeek ? s.week.n : 0,
   avatar: s.rewards.avatar,
+  home: homeOf(s.rewards),
 });

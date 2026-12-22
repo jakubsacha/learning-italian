@@ -4,6 +4,7 @@
  */
 
 import type { Result } from "../domain/types.js";
+import type { Home } from "./rewards.js";
 import type { Credentials } from "../ports/sync.js";
 
 export type { Credentials };
@@ -25,8 +26,10 @@ export type EnglishCloud = {
   signOut(): Promise<void>;
   /** Własny zapis postępu albo `null`, gdy jeszcze go nie ma. */
   loadState(): Promise<Result<unknown>>;
-  saveState(state: unknown, score: Omit<Score, "username">): Promise<Result<true>>;
+  saveState(state: unknown, score: Omit<Score, "username"> & { readonly home: Home }): Promise<Result<true>>;
   scores(): Promise<Result<readonly Score[]>>;
+  /** Dom osoby z rankingu (surowy zapis, do `decodeHome`) albo `null`, gdy go nie ma. */
+  home(username: string): Promise<Result<unknown>>;
 };
 
 /** Pseudonim → adres dla Supabase. Inna domena niż kurs włoski, więc konta się nie mieszają. */

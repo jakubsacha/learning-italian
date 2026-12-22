@@ -10,6 +10,8 @@
   import Ranking from "./Ranking.svelte";
   import Account from "./Account.svelte";
   import { avatarEmoji } from "../rewards.js";
+  import Today from "./Today.svelte";
+  import Review from "./Review.svelte";
   import Flash from "./Flash.svelte";
   import Game from "./Game.svelte";
   import List from "./List.svelte";
@@ -28,8 +30,9 @@
   type Props = { app: English; sync: CloudSync };
   let { app, sync }: Props = $props();
 
-  type View = "learn" | "rewards" | "ranking" | "account";
+  type View = "learn" | "review" | "rewards" | "ranking" | "account";
   let view = $state<View>("learn");
+  let part = $state<"room" | "pet" | "avatar">("room");
   const VIEWS: readonly (readonly [View, string])[] = [
     ["learn", "📚 Nauka"],
     ["rewards", "🎁 Nagrody"],
@@ -47,6 +50,18 @@
   ];
   const SUB_LABEL: Readonly<Record<string, string>> = { "3": "🏠 Pokoje i meble", there: "🔎 There is / are" };
   const group = $derived(GROUPS.find((g) => g.units.includes(app.unit)) ?? (GROUPS[0] as Group));
+
+  $effect(() => {
+    const t = setInterval(() => (app.tick += 1), 60_000);
+    return () => clearInterval(t);
+  });
+
+  // Komunikat (np. zrobione zadanie dnia) sam znika po chwili.
+  $effect(() => {
+    if (app.cheer === "") return;
+    const t = setTimeout(() => (app.cheer = ""), 5000);
+    return () => clearTimeout(t);
+  });
 
   let shared = $state("");
 
@@ -150,6 +165,7 @@
 </script>
 
 <div class="en-wrap">
+  <div role="status">{#if app.cheer !== ""}<p class="cheer" data-test="cheer">{app.cheer}</p>{/if}</div>
   <header class="en-top">
     <h1>🇬🇧 Angielski</h1>
     <button class="stars-count" title="Gwiazdki do wydania w sklepiku" data-test="stars" onclick={() => (view = "rewards")}>⭐ {app.balance}</button>
@@ -157,19 +173,22 @@
 
   <nav class="views" aria-label="Widok">
     {#each VIEWS as [id, label] (id)}
-      <button aria-pressed={view === id} data-view={id} onclick={() => (view = id)}>
+      <button aria-pressed={view === id || (view === "review" && id === "learn")} data-view={id} onclick={() => (view = id)}>
         {id === "account" && sync.user !== null ? `${avatarEmoji(app.rewards.avatar)} ${sync.user}` : label}
       </button>
     {/each}
   </nav>
 
   {#if view === "rewards"}
-    <section class="en-panel" data-test="panel-rewards"><Rewards {app} /></section>
+    <section class="en-panel" data-test="panel-rewards"><Rewards {app} bind:part /></section>
   {:else if view === "ranking"}
     <section class="en-panel" data-test="panel-ranking"><Ranking {app} {sync} onaccount={() => (view = "account")} /></section>
   {:else if view === "account"}
     <section class="en-panel" data-test="panel-account"><Account {sync} /></section>
+  {:else if view === "review"}
+    <section class="en-panel" data-test="panel-review"><Review {app} onclose={() => (view = "learn")} /></section>
   {:else}
+  <Today {app} ongo={setUnit} onreview={() => (view = "review")} onpet={() => ((part = "pet"), (view = "rewards"))} />
   <div class="units" role="group" aria-label="Dział">
     {#each GROUPS as g (g.id)}
       {#if g.units.length === 1}

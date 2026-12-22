@@ -53,9 +53,9 @@
     if (picked !== null || current === undefined) return;
     picked = c.en;
     app.say(current.en);
+    app.answer(current, c.en === current.en);
     if (c.en === current.en) {
       hung = [...hung, current];
-      app.addStars(1);
     }
   }
 

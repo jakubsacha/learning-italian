@@ -45,7 +45,7 @@
     app.say(current.full);
     if (option === current.answer) {
       right += 1;
-      app.addStars(1);
+      app.right();
     } else missed = [...missed, current];
   }
 

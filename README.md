@@ -132,11 +132,20 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
   Unit 4 (Be / have got) i 🎄 Extra. Każdy przedmiot ma osobną aplikację (angielski, historia, wieki).
 - **🎁 Nagrody**: gwiazdki z nauki wydaje się w sklepiku — 🏠 *Dom* (sypialnia, salon, kuchnia
   i łazienka: 42 rzeczy, każdą można ulepszyć na „new” i „cool”; dotknięcie czyta nazwę, pod spodem zdanie z „there is”) i 🐾 *Zwierzątko* (do wyboru
-  za darmo, ubrania z Unitu 2 i świąteczne, zdanie z „has got / hasn't got”, karmienie — serduszka spadają o jedno
-  dziennie) oraz 😎 *Awatar* (32 do wyboru, gwiazdka darmowa; widać go przy pseudonimie i w rankingu).
+  za darmo, ubrania z Unitu 2 i świąteczne, zdanie z „has got / hasn't got”, karmienie i zabawa) oraz 😎 *Awatar* (32 do wyboru, gwiazdka darmowa; widać go przy pseudonimie i w rankingu).
   Przed każdym zakupem jest quiz (`shop-quiz.ts`): do 9 ⭐ wybór z czterech, od 10 ⭐ i po każdym
   błędzie wpisywanie; błąd nic nie kosztuje. Logika w `src/angielski/rewards.ts`. W rankingu liczą się wszystkie zdobyte gwiazdki,
   także wydane.
+- **🎯 Zadanie dnia** (`daily.ts`): jedno dziennie, zależne od daty; liczą się dobre odpowiedzi w ćwiczeniach
+  (fiszki nie, bo ocenia się tam samemu). Nagroda 5 ⭐ i do 5 ⭐ więcej za serię dni 🔥.
+- **🔁 Powtórka** (`memory.ts`): słówka wracają po 1, 3, 7, 14 i 30 dniach, a po pomyłce od razu. Za słówko
+  do powtórki są 2 ⭐, za nowe 1 ⭐, za świetnie znane przed terminem 0. Lepiej znane trzeba wpisać.
+- **🍽️ Karmienie** (`food.ts`): zwierzątko prosi po angielsku o konkretne jedzenie, a trzeba podać właściwe z tacy.
+  Najedzenie spada co 6 godzin, humor co 8 (u głodnego co 4); humor wraca przez zabawę, czyli pytania
+  z „Is…” i „Has… got…” (`pet-play.ts`). Zwierzątko nigdy nie znika.
+- **🎨 Malowanie**: 13 kolorów na ściany i podłogi; kupiony kolor działa we wszystkich pokojach.
+- **🏠 Odwiedziny**: z rankingu można wejść do czyjegoś domu (kolumna `home` w `english_scores`; bez niej
+  reszta zapisu działa dalej).
 - **👤 Konto i ☁️ chmura**: pseudonim + hasło, bez e-maila (adres `pseudonim@angielski.learning-italian.app`
   na tym samym projekcie Supabase co kurs włoski, ale z osobnymi tabelami). Przeglądarka zostaje
   głównym zapisem; po zalogowaniu cały postęp (`snapshot.ts`) jest scalany z chmurą i każda zmiana

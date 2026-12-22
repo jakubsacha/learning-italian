@@ -18,7 +18,17 @@ import {
   dayKey,
   decodeRewards,
   feed,
-  heartsNow,
+  COLOURS,
+  FOOD_EVERY,
+  HEART_EVERY,
+  careNow,
+  decodeHome,
+  paintRoom,
+  paintSentence,
+  petMood,
+  play,
+  unpaint,
+  homeOf,
   mergeRewards,
   petSentence,
   roomSentence,
@@ -26,6 +36,7 @@ import {
   wear,
   weekKey,
 } from "./rewards";
+import { ANSWERS, playQuestion } from "./pet-play";
 import { ART } from "./art";
 import { decodeSnapshot, fromStore, merge, scoreOf, toStore } from "./snapshot";
 import { KEYS } from "./storage";
@@ -102,22 +113,75 @@ describe("sklepik", () => {
     expect([...wear(t, "jeans", 2).wearing].sort()).toEqual(["cap", "jeans"]);
   });
 
-  it("karmienie dodaje serduszka, które spadają o jedno dziennie", () => {
-    const cat = choosePet(EMPTY_REWARDS, "dog", 1);
-    expect(feed(EMPTY_REWARDS, 10, "2026-12-20", 1)).toEqual({ ok: false, why: "Najpierw wybierz zwierzątko." });
-    const f = feed(cat, 10, "2026-12-20", 2);
+  it("opieka: najedzenie i humor spadają z czasem, głodne smutnieje szybciej, ale nic nie ginie", () => {
+    const t0 = 1_800_000_000_000;
+    const cat = choosePet(EMPTY_REWARDS, "cat", t0);
+    expect(careNow(cat, t0)).toMatchObject({ food: 3, hearts: 3 });
+    expect(careNow(cat, t0 + FOOD_EVERY - 1).food).toBe(3);
+    expect(careNow(cat, t0 + FOOD_EVERY)).toMatchObject({ food: 2, hearts: 3 });
+    expect(careNow(cat, t0 + HEART_EVERY).hearts).toBe(2);
+    // po 18 h miska jest pusta: kolejne serduszko (od 16 h) spada jeszcze zwyczajnie w 24 h, następne już po 4 h
+    expect(careNow(cat, t0 + 24 * 3_600_000).hearts).toBe(0);
+    const hungry = { ...cat, food: 0, hearts: 3 };
+    expect(careNow(hungry, t0 + HEART_EVERY / 2).hearts).toBe(2);
+    const later = careNow(cat, t0 + 400 * 24 * 3_600_000);
+    expect(later).toMatchObject({ food: 0, hearts: 0 });
+    // zmiana zwierzątka nie dolewa za darmo
+    expect(careNow(choosePet(cat, "dog", t0 + FOOD_EVERY), t0 + FOOD_EVERY).food).toBe(2);
+  });
+
+  it("karmienie kosztuje i nie gubi rozpoczętych godzin; zabawa jest za darmo", () => {
+    const t0 = 1_800_000_000_000;
+    expect(feed(EMPTY_REWARDS, 10, t0)).toEqual({ ok: false, why: "Najpierw wybierz zwierzątko." });
+    const cat = choosePet(EMPTY_REWARDS, "cat", t0);
+    const t1 = t0 + 1.5 * FOOD_EVERY;
+    const f = feed(cat, 10, t1);
     if (!f.ok) throw new Error(f.why);
-    expect(heartsNow(f.state, "2026-12-20")).toBe(2);
-    expect(heartsNow(f.state, "2026-12-21")).toBe(1);
-    expect(heartsNow(f.state, "2026-12-25")).toBe(0);
     expect(spentOf(f.state)).toBe(FOOD_PRICE);
-    let full = f.state;
-    for (let i = 0; i < 3; i++) {
-      const again = feed(full, 100, "2026-12-20", 3);
-      if (again.ok) full = again.state;
+    expect(careNow(f.state, t1).food).toBe(4);
+    expect(careNow(f.state, t0 + 2 * FOOD_EVERY).food).toBe(3);
+    expect(feed(cat, 1, t0)).toEqual({ ok: false, why: "Brakuje 1 ⭐." });
+    const full = feed(f.state, 10, t1);
+    if (!full.ok) throw new Error(full.why);
+    expect(feed(full.state, 100, t1).ok).toBe(false);
+    let p = cat;
+    for (let i = 0; i < 2; i++) {
+      const x = play(p, t0);
+      if (!x.ok) throw new Error(x.why);
+      p = x.state;
     }
-    expect(heartsNow(full, "2026-12-20")).toBe(5);
-    expect(feed(full, 100, "2026-12-20", 4)).toEqual({ ok: false, why: "Jest już najedzone! 💖" });
+    expect(careNow(p, t0).hearts).toBe(5);
+    expect(spentOf(p)).toBe(0);
+    expect(play(p, t0).ok).toBe(false);
+    expect(petMood({ food: 1, hearts: 5 }).needs).toBe("food");
+    expect(petMood({ food: 3, hearts: 1 }).needs).toBe("play");
+    expect(petMood({ food: 3, hearts: 3 }).needs).toBeNull();
+  });
+
+  it("starszy zapis z serduszkami na dzień dalej działa", () => {
+    const r = decodeRewards({ pet: "cat", hearts: 4, heartsDay: "2026-12-22" });
+    const at = Date.UTC(2026, 11, 22, 12);
+    expect(r).toMatchObject({ food: 4, hearts: 4, foodAt: at, heartsAt: at });
+    expect(decodeRewards(JSON.parse(JSON.stringify(r)))).toEqual(r);
+  });
+
+  it("malowanie: kolor kupuje się raz, działa w każdym pokoju, zdanie z is / are", () => {
+    const a = paintRoom(EMPTY_REWARDS, 6, "pink", "bedroom", "wall", 1);
+    if (!a.ok) throw new Error(a.why);
+    expect(paintSentence(a.state, "bedroom")).toBe("The walls are pink.");
+    const b = paintRoom(a.state, 6, "pink", "kitchen", "floor", 2);
+    if (!b.ok) throw new Error(b.why);
+    expect(spentOf(b.state)).toBe(6);
+    expect(paintSentence(b.state, "kitchen")).toBe("The floor is pink.");
+    expect(paintRoom(b.state, 6, "gold", "kitchen", "wall", 3)).toEqual({ ok: false, why: "Brakuje 30 ⭐." });
+    expect(paintSentence(unpaint(b.state, "bedroom", 4), "bedroom")).toBe("");
+    // niekupiony kolor i śmieci odpadają; w cudzym domu kolory widać
+    expect(decodeRewards({ colours: ["pink"], paint: { bedroom: { wall: "gold", floor: "pink" }, piwnica: { wall: "pink" } } }).paint).toEqual({ bedroom: { floor: "pink" } });
+    expect(decodeHome({ room: ["bed"], paint: { bedroom: { wall: "gold", floor: "url(x)" } } })?.paint).toEqual({ bedroom: { wall: "gold" } });
+    const m = mergeRewards({ ...a.state, at: 9 }, { ...EMPTY_REWARDS, colours: ["blue"], at: 1 });
+    expect([...m.colours].sort()).toEqual(["blue", "pink"]);
+    expect(m.paint).toEqual(a.state.paint);
+    expect(new Set(COLOURS.map((c) => c.pl)).size).toBe(COLOURS.length);
   });
 
   it("zdanie o pokoju z there is", () => {
@@ -151,6 +215,20 @@ describe("sklepik", () => {
     expect(weekKey(new Date(2026, 11, 22))).toBe("2026-W52");
     expect(weekKey(new Date(2026, 11, 28))).toBe("2026-W53");
     expect(weekKey(new Date(2027, 0, 4))).toBe("2027-W01");
+  });
+});
+
+describe("zabawa ze zwierzątkiem", () => {
+  it("odpowiedź zgadza się ze strojem i z czasownikiem w pytaniu", () => {
+    const r = { ...EMPTY_REWARDS, pet: "cat" as const, closet: ["cap", "boots"], wearing: ["cap"] };
+    const seen = new Set<string>();
+    for (let i = 0; i < 500; i++) {
+      const q = playQuestion(r, Math.random);
+      seen.add(q.answer);
+      if (q.text.startsWith("Is ")) expect(q.answer).toBe(q.text === "Is your pet a cat?" ? "Yes, it is." : "No, it isn't.");
+      else expect(q.answer).toBe(q.text === "Has your cat got a cap?" ? "Yes, it has." : "No, it hasn't.");
+    }
+    expect(seen.size).toBe(ANSWERS.length);
   });
 });
 
@@ -219,7 +297,7 @@ describe("zapis w chmurze: zrzut i scalanie", () => {
     expect(m.stars).toBe(30);
     expect([...m.known].sort()).toEqual(["bed", "cap"]);
     expect(m.week).toEqual({ k: "2026-W52", n: 3 });
-    expect(scoreOf(m, "2026-W52")).toEqual({ stars: 30, week: "2026-W52", weekStars: 3, avatar: "star" });
+    expect(scoreOf(m, "2026-W52")).toEqual({ stars: 30, week: "2026-W52", weekStars: 3, avatar: "star", home: homeOf(m.rewards) });
     expect(scoreOf(m, "2026-W53").weekStars).toBe(0);
   });
 });

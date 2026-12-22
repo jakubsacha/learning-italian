@@ -5,7 +5,7 @@ import { stubSpeech } from "./helpers";
 type EnDb = {
   users: { id: string; username: string; password: string }[];
   progress: Record<string, unknown>;
-  scores: Record<string, { username: string; stars: number; week: string; week_stars: number }>;
+  scores: Record<string, { username: string; stars: number; week: string; week_stars: number; home?: unknown }>;
   broken?: boolean;
 };
 
@@ -104,9 +104,19 @@ test("zwierzątko: wybór, ubrania z Unitu 2, zdanie z have got i karmienie", as
   // zdjęcie czapki
   await p.locator("[data-clothes=cap]").click();
   await expect(p.getByTestId("pet-sentence")).toContainText("My dog has got boots.");
-  await expect(p.getByTestId("hearts")).toHaveAttribute("data-hearts", "0");
+  await expect(p.getByTestId("food")).toHaveAttribute("data-food-level", "3");
   await p.getByTestId("feed").click();
-  await expect(p.getByTestId("hearts")).toHaveAttribute("data-hearts", "2");
+  const want = (await p.getByTestId("feeding").getAttribute("data-want")) ?? "";
+  await expect(p.getByTestId("feeding")).toContainText(`Can I have ${want}, please?`);
+  // pomyłka nic nie kosztuje i mówi, co to było
+  const other = p.locator(`[data-food]:not([data-food="${want}"])`).first();
+  await other.click();
+  await expect(p.getByTestId("feed-note")).toContainText(`To jest ${await other.getAttribute("data-food")}`);
+  await expect(other).toBeDisabled();
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 11");
+  await p.locator(`[data-food="${want}"]`).click();
+  await expect(p.getByTestId("feed-note")).toContainText("Mniam!");
+  await expect(p.getByTestId("food")).toHaveAttribute("data-food-level", "5");
   await expect(page.getByTestId("stars")).toHaveText("⭐ 9");
 });
 
@@ -366,4 +376,165 @@ test("ulepszanie: new, potem cool — quiz z kolejnością przymiotnika; świąt
   await expect(p.getByTestId("pet-sentence")).toContainText("My cat has got a Santa hat.");
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByTestId("stars")).toHaveText("⭐ 16");
+});
+
+test("zadanie dnia: postęp, nagroda, seria i przejście do działu", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__EN_TASK = { unit: 3, goal: 2, label: "2 dobre odpowiedzi w Unit 3" };
+  });
+  await page.goto("/angielski/index.html");
+  await fresh(page);
+  const today = page.getByTestId("today");
+  await expect(today.getByTestId("task")).toContainText("2 dobre odpowiedzi w Unit 3 (+5 ⭐)");
+  await today.getByTestId("task-go").click();
+  await expect(page.locator('[data-group="3"]')).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("tab", { name: /Gra/ }).click();
+  const good = page.getByTestId("panel-game").locator('.choice[data-ok="1"]');
+  await good.click();
+  await expect(today.getByTestId("task-count")).toHaveText("1 / 2");
+  await expect(good).toBeEnabled();
+  await good.click();
+  await expect(page.getByTestId("cheer")).toContainText("Zadanie dnia zrobione! +5 ⭐");
+  await expect(today.getByTestId("task")).toContainText("Zrobione!");
+  await expect(today.getByTestId("day-streak")).toHaveText("🔥 1");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 7");
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(today.getByTestId("task")).toContainText("Zrobione!");
+});
+
+test("powtórka: pomyłka z gry wraca, za przypomnienie 2 gwiazdki; lepiej znane trzeba wpisać", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page);
+  await expect(page.getByTestId("review-open")).toBeDisabled();
+  await page.getByRole("tab", { name: /Gra/ }).click();
+  await page.getByTestId("panel-game").locator('.choice[data-ok="0"]').first().click();
+  await expect(page.getByTestId("review-open")).toHaveText("🔁 Powtórka: 1");
+  await page.evaluate(() => {
+    const mem = JSON.parse(localStorage.getItem("angielski.memory") ?? "{}");
+    localStorage.setItem("angielski.memory", JSON.stringify({ ...mem, wardrobe: { b: 2, d: "2020-01-01", m: 0 } }));
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByTestId("review-open").click();
+  const r = page.getByTestId("panel-review");
+  await expect(r.getByTestId("review-progress")).toHaveText("1 z 2");
+  await r.locator('.choice[data-ok="1"]').click();
+  await expect(r.getByTestId("review-result")).toContainText("+2 ⭐");
+  await r.getByTestId("review-next").click();
+  await r.getByTestId("review-input").fill("wardrob");
+  await r.getByTestId("review-check").click();
+  await expect(r.getByTestId("review-result")).toContainText("To „wardrobe”");
+  await r.getByTestId("review-next").click();
+  // pomyłka wraca na końcu, już jako wybór, za jedną gwiazdkę
+  await expect(r.getByTestId("review-question")).toHaveAttribute("data-word", "wardrobe");
+  await r.locator('.choice[data-ok="1"]').click();
+  await expect(r.getByTestId("review-result")).toContainText("+1 ⭐");
+  await r.getByTestId("review-next").click();
+  await expect(r.getByTestId("review-over")).toContainText("zdobyte: 3 ⭐");
+  await r.getByTestId("review-close").click();
+  await expect(page.getByTestId("review-open")).toBeDisabled();
+});
+
+test("odwiedziny: dom z rankingu do oglądania; pusty dom i własny też działają", async ({ page }) => {
+  await cloud(page, {
+    users: [{ id: "id-ola", username: "ola", password: "haslo12" }],
+    progress: {},
+    scores: {
+      a: { username: "kuba", stars: 50, week: "", week_stars: 0, home: { room: ["sofa", "tv"], levels: { sofa: 2 }, pet: "dog", wearing: ["santahat"] } },
+      b: { username: "ala", stars: 20, week: "", week_stars: 0 },
+    },
+  });
+  await page.goto("/angielski/index.html");
+  await fresh(page, 10);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.locator('[data-view="account"]').click();
+  await page.getByTestId("nick").fill("ola");
+  await page.getByTestId("password").fill("haslo12");
+  await page.getByTestId("login").click();
+  await page.locator('[data-view="ranking"]').click();
+  await page.getByTestId("rank-all").click();
+  await page.locator("[data-user=kuba]").getByTestId("visit-open").click();
+  const v = page.getByTestId("visit");
+  await expect(v.getByTestId("visit-sentence")).toContainText("Kuba hasn't got any furniture in the bedroom.");
+  await v.locator("[data-room=living]").click();
+  await expect(v.getByTestId("visit-sentence")).toContainText("Kuba has got a TV and a cool sofa in the living room.");
+  await expect(v.getByTestId("visit-pet")).toContainText("Kuba's dog has got a Santa hat.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  await v.getByTestId("visit-close").click();
+  await page.getByTestId("rank-all").click();
+  await page.locator("[data-user=ala]").getByTestId("visit-open").click();
+  await expect(v.getByTestId("visit-note")).toHaveText("Ala nie ma jeszcze nic w domu.");
+  expect(await page.evaluate(() => window.__EN_DB?.scores["id-ola"]?.home)).toMatchObject({ room: [], pet: null });
+});
+
+test("fiszki: własna ocena daje najwyżej jedną gwiazdkę i nie robi zadania dnia", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__EN_TASK = { unit: null, goal: 1, label: "1 dobra odpowiedź" };
+  });
+  await page.goto("/angielski/index.html");
+  await fresh(page);
+  await page.getByTestId("flip").click();
+  await page.getByTestId("again").click();
+  await expect(page.getByTestId("review-open")).toHaveText("🔁 Powtórka: 1");
+  for (let i = 0; i < 4; i++) {
+    await page.getByTestId("flip").click();
+    await page.getByTestId("know").click();
+  }
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 4");
+  await expect(page.getByTestId("task-count")).toHaveText("0 / 1");
+});
+
+test("opieka: zaniedbane zwierzątko woła o jedzenie; zabawa z is / has dodaje serduszko za darmo", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page, 10);
+  await expect(page.getByTestId("pet-needs")).toHaveCount(0);
+  await page.evaluate(() => {
+    const ago = Date.now() - 13 * 3600_000;
+    localStorage.setItem("angielski.rewards", JSON.stringify({ pet: "cat", food: 3, foodAt: ago, hearts: 3, heartsAt: ago, at: 1 }));
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByTestId("pet-needs")).toContainText("głodne");
+  await page.getByTestId("pet-needs").click();
+  const p = page.getByTestId("panel-rewards");
+  await expect(p.getByTestId("mood")).toContainText("I'm hungry!");
+  await expect(p.getByTestId("food")).toHaveAttribute("data-food-level", "1");
+  await expect(p.getByTestId("hearts")).toHaveAttribute("data-hearts", "2");
+  await p.getByTestId("play").click();
+  const right = (await p.getByTestId("playing").getAttribute("data-answer")) ?? "";
+  await p.getByTestId("play-answer").filter({ hasNotText: right }).first().click();
+  await expect(p.getByTestId("play-wrong")).toContainText(right);
+  await expect(p.getByTestId("hearts")).toHaveAttribute("data-hearts", "2");
+  await p.getByTestId("play-next").click();
+  const next = (await p.getByTestId("playing").getAttribute("data-answer")) ?? "";
+  await p.getByRole("button", { name: next, exact: true }).click();
+  await expect(p.getByTestId("hearts")).toHaveAttribute("data-hearts", "3");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 10");
+});
+
+test("malowanie pokoju: kolor po quizie, potem za darmo w innym pokoju; zostaje po przeładowaniu", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page, 20);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.locator('[data-view="rewards"]').click();
+  const p = page.getByTestId("panel-rewards");
+  const wall = p.locator(".room-wall");
+  await p.getByTestId("paint").locator("summary").click();
+  await p.locator("[data-colour=pink]").click();
+  await solve(page, "pink");
+  await expect(wall).toHaveCSS("background-color", "rgb(251, 207, 224)");
+  await expect(p.getByTestId("room-sentence")).toContainText("The walls are pink.");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 14");
+  await p.locator("[data-room=kitchen]").click();
+  await p.getByTestId("paint-floor").click();
+  await p.locator("[data-colour=pink]").click();
+  await expect(p.getByTestId("room-sentence")).toContainText("The floor is pink.");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 14");
+  await p.locator("[data-colour=gold]").click();
+  await expect(p.getByTestId("paint-note")).toHaveText("Brakuje 16 ⭐.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator('[data-view="rewards"]').click();
+  await expect(wall).toHaveCSS("background-color", "rgb(251, 207, 224)");
+  await p.getByTestId("paint").locator("summary").click();
+  await p.getByTestId("paint-reset").click();
+  await expect(p.getByTestId("room-sentence")).not.toContainText("pink");
 });
