@@ -1367,6 +1367,376 @@ body {
   font-size: 28px;
 }
 
+/* Widoki: nauka, nagrody, ranking, konto */
+.views {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: rgb(0 0 0 / 12%);
+  padding: 4px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+
+.views button {
+  padding: 8px 2px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.views button[aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+@media (max-width: 359px) {
+  .views button {
+    font-size: 0.72rem;
+  }
+}
+
+button.stars-count {
+  cursor: pointer;
+}
+
+.subunits {
+  margin-top: -4px;
+}
+
+.subunits button {
+  font-size: 0.9rem;
+}
+
+.link {
+  color: #fff;
+  font-weight: 800;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.say-mini {
+  font-size: 1rem;
+  margin-left: 4px;
+}
+
+/* Sklepik */
+.rewards-intro {
+  color: #fff;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(96px, 100%), 1fr));
+  gap: 8px;
+}
+
+.shop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 8px 4px;
+  color: var(--ink);
+  box-shadow: 0 4px 0 #c9d6de;
+}
+
+.shop-item .pic.small {
+  width: 44px;
+  height: 44px;
+}
+
+.shop-item b {
+  font-size: 0.9rem;
+}
+
+.shop-item small {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.shop-item .price {
+  margin-top: 4px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  background: var(--sun);
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+
+.shop-item .price.short {
+  background: #eceff1;
+  color: var(--muted);
+}
+
+.shop-item.owned .price {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.shop-item.owned:disabled {
+  cursor: default;
+}
+
+.shop-item.wearing {
+  outline: 3px solid var(--ok);
+}
+
+.shop-note {
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+  margin: 6px 0;
+}
+
+.room-scene {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  background: linear-gradient(180deg, #fff3e0 0 62%, #d7b98e 62% 100%);
+  box-shadow: 0 6px 0 var(--sky-dark);
+}
+
+.room-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.room-item .pic.small {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.room-label {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  transform: translate(-50%, -100%);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.room-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.pet-sentence {
+  text-align: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin: 4px 0 8px;
+}
+
+.pet-stage {
+  background: #fff;
+  border-radius: 22px;
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 6px 0 var(--sky-dark);
+}
+
+.pet-stage .pet-sentence {
+  color: var(--sky-dark);
+}
+
+.hearts {
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+}
+
+.pet-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 6px auto;
+  width: 150px;
+}
+
+.pet-face {
+  font-size: 92px;
+  line-height: 1;
+  z-index: 1;
+}
+
+.pet-face.sad {
+  filter: grayscale(0.6);
+}
+
+.pet-head-wear {
+  position: absolute;
+  top: -22px;
+  z-index: 2;
+}
+
+.pet-head-wear .pic.small {
+  width: 64px;
+  height: 64px;
+}
+
+.pet-torso {
+  margin-top: -14px;
+  min-height: 20px;
+}
+
+.pet-torso .pic.small {
+  width: 90px;
+  height: 90px;
+}
+
+.pet-feet .pic.small {
+  width: 74px;
+  height: 50px;
+}
+
+.pet-pick {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pet-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--sky-soft);
+  border-radius: 16px;
+  padding: 10px;
+  color: var(--ink);
+}
+
+.pet-choice span {
+  font-size: 54px;
+  line-height: 1.1;
+}
+
+.pet-choice small {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.lock-note.dark,
+.parent-unlock.dark {
+  color: var(--ink);
+}
+
+.parent-unlock.dark {
+  color: #fff;
+}
+
+/* Ranking i konto */
+.ranking {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ranking li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #c9d6de;
+}
+
+.ranking li.me {
+  outline: 3px solid var(--sun);
+}
+
+.ranking .place {
+  width: 28px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+.ranking b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranking .pts {
+  white-space: nowrap;
+}
+
+.account-note {
+  color: #fff;
+  font-weight: 700;
+}
+
+.finish .account-note,
+.account-form .account-note {
+  color: var(--ink);
+}
+
+.account-note.err {
+  color: var(--no) !important;
+  background: var(--no-soft);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.account-note.small {
+  font-size: 0.8rem;
+  color: var(--muted) !important;
+}
+
+.account-form {
+  background: #fff;
+  border-radius: 22px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.account-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 800;
+}
+
+.account-form input {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #c9d6de;
+}
+
 /* Pokoje */
 .rooms {
   display: grid;

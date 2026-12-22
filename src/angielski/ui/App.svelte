@@ -1,7 +1,14 @@
-<!-- Powłoka: unit albo blok, działy do wybrania, zakładki zależne od niego, gwiazdki. -->
+<!--
+  Powłoka: widoki (nauka, nagrody, ranking, konto), działy jak w podręczniku
+  (Unit 2, Unit 3 z dwoma blokami, Unit 4, Extra), zakładki zależne od bloku, gwiazdki.
+-->
 <script lang="ts">
   import type { English } from "../app.svelte.js";
-  import { CARDS, UNITS, sectionsOf, type Unit } from "../words.js";
+  import type { CloudSync } from "../sync.svelte.js";
+  import { CARDS, sectionsOf, type Unit } from "../words.js";
+  import Rewards from "./Rewards.svelte";
+  import Ranking from "./Ranking.svelte";
+  import Account from "./Account.svelte";
   import Flash from "./Flash.svelte";
   import Game from "./Game.svelte";
   import List from "./List.svelte";
@@ -17,8 +24,28 @@
   import Tree from "./Tree.svelte";
   import { untrack } from "svelte";
 
-  type Props = { app: English };
-  let { app }: Props = $props();
+  type Props = { app: English; sync: CloudSync };
+  let { app, sync }: Props = $props();
+
+  type View = "learn" | "rewards" | "ranking" | "account";
+  let view = $state<View>("learn");
+  const VIEWS: readonly (readonly [View, string])[] = [
+    ["learn", "📚 Nauka"],
+    ["rewards", "🎁 Nagrody"],
+    ["ranking", "🏆 Ranking"],
+    ["account", "👤 Konto"],
+  ];
+
+  /** Działy jak w podręczniku; Unit 3 ma dwa bloki: słówka z zeszytu i There is / are. */
+  type Group = { readonly id: string; readonly label: string; readonly units: readonly Unit[] };
+  const GROUPS: readonly Group[] = [
+    { id: "2", label: "Unit 2", units: [2] },
+    { id: "3", label: "Unit 3", units: [3, "there"] },
+    { id: "4", label: "Unit 4", units: ["have"] },
+    { id: "extra", label: "🎄 Extra", units: ["xmas"] },
+  ];
+  const SUB_LABEL: Readonly<Record<string, string>> = { "3": "🏠 Pokoje i meble", there: "🔎 There is / are" };
+  const group = $derived(GROUPS.find((g) => g.units.includes(app.unit)) ?? (GROUPS[0] as Group));
 
   let shared = $state("");
 
@@ -95,14 +122,6 @@
               ],
   );
 
-  const UNIT_LABEL: Readonly<Record<string, string>> = {
-    "2": "Unit 2",
-    "3": "Unit 3",
-    there: "There is/are",
-    have: "Be / have got",
-    xmas: "🎄 Christmas",
-  };
-
   /** Zakładki, w których nie ma wyboru działów słówek — mają własny materiał. */
   const OWN_MATERIAL: readonly Tab[] = ["point", "ask", "rooms", "where", "there", "dialog", "test", "have", "haverules", "tree"];
 
@@ -110,7 +129,7 @@
     "2": "Słówka z „Wordlist” Unit 2 · lekcje 2.1, 2.2, 2.4, 2.5",
     "3": "Unit 3 · pokoje i meble z zeszytu",
     there: "Unit 3 · Check yourself! i Practise More (s. 35–37)",
-    have: "To be i have got · najpierw odróżnianie i odmiana, potem przeczenia i pytania",
+    have: "Unit 4 · to be i have got: najpierw odróżnianie i odmiana, potem przeczenia i pytania",
     xmas: "Słówka świąteczne z zeszytu · Merry Christmas! 🎄",
   };
 
@@ -118,19 +137,54 @@
     app.setUnit(u);
     if (!TABS.some(([id]) => id === tab)) tab = TABS[0]?.[0] ?? "cards";
   }
+
+  /** Ostatnio używany blok w każdym dziale — powrót do Unitu 3 wraca tam, gdzie się skończyło. */
+  let lastInGroup = $state<Record<string, Unit>>({});
+
+  function setGroup(g: Group): void {
+    if (g.units.includes(app.unit)) return;
+    lastInGroup = { ...lastInGroup, [group.id]: app.unit };
+    setUnit(lastInGroup[g.id] ?? (g.units[0] as Unit));
+  }
 </script>
 
 <div class="en-wrap">
   <header class="en-top">
     <h1>🇬🇧 Angielski</h1>
-    <span class="stars-count" title="Zebrane gwiazdki" data-test="stars">⭐ {app.stars}</span>
+    <button class="stars-count" title="Gwiazdki do wydania w sklepiku" data-test="stars" onclick={() => (view = "rewards")}>⭐ {app.balance}</button>
   </header>
 
-  <div class="units" role="group" aria-label="Unit">
-    {#each UNITS as u (u)}
-      <button aria-pressed={app.unit === u} data-unit={u} onclick={() => setUnit(u)}>{UNIT_LABEL[String(u)]}</button>
+  <nav class="views" aria-label="Widok">
+    {#each VIEWS as [id, label] (id)}
+      <button aria-pressed={view === id} data-view={id} onclick={() => (view = id)}>
+        {id === "account" && sync.user !== null ? `👤 ${sync.user}` : label}
+      </button>
+    {/each}
+  </nav>
+
+  {#if view === "rewards"}
+    <section class="en-panel" data-test="panel-rewards"><Rewards {app} /></section>
+  {:else if view === "ranking"}
+    <section class="en-panel" data-test="panel-ranking"><Ranking {app} {sync} onaccount={() => (view = "account")} /></section>
+  {:else if view === "account"}
+    <section class="en-panel" data-test="panel-account"><Account {sync} /></section>
+  {:else}
+  <div class="units" role="group" aria-label="Dział">
+    {#each GROUPS as g (g.id)}
+      {#if g.units.length === 1}
+        <button aria-pressed={group.id === g.id} data-group={g.id} data-unit={g.units[0]} onclick={() => setGroup(g)}>{g.label}</button>
+      {:else}
+        <button aria-pressed={group.id === g.id} data-group={g.id} onclick={() => setGroup(g)}>{g.label}</button>
+      {/if}
     {/each}
   </div>
+  {#if group.units.length > 1}
+    <div class="dir subunits" role="group" aria-label="Blok">
+      {#each group.units as u (u)}
+        <button aria-pressed={app.unit === u} data-unit={u} onclick={() => setUnit(u)}>{SUB_LABEL[String(u)]}</button>
+      {/each}
+    </div>
+  {/if}
 
   <!-- Działy dotyczą słówek; wskazywanie, pytania i pokoje mają własne zadania. -->
   {#if !OWN_MATERIAL.includes(tab) && sectionsOf(app.unit).length > 1}
@@ -194,8 +248,17 @@
   {:else if app.unit === "there"}
     <a class="share print" href="unit3-there.pdf" target="_blank" rel="noopener" data-test="print">🖨️ Karta pracy do druku (PDF)</a>
   {/if}
+  {/if}
+
   <button class="share" data-test="share" onclick={share}>📤 Wyślij koleżankom i kolegom</button>
   {#if shared !== ""}<p class="en-foot" data-test="shared">{shared}</p>{/if}
-  <p class="en-foot small">Każdy ma swój postęp — zapisuje się na jego telefonie lub tablecie.</p>
-  <footer class="en-foot">{SOURCE[app.unit]}</footer>
+  <p class="en-foot small" data-test="saved-where">
+    {#if sync.user !== null}
+      ☁️ Postęp i gwiazdki zapisują się w chmurze (konto: {sync.user}).
+    {:else}
+      Postęp zapisuje się na tym urządzeniu.
+      {#if sync.available}<button class="link" onclick={() => (view = "account")}>Załóż konto</button>, żeby go nie stracić.{/if}
+    {/if}
+  </p>
+  {#if view === "learn"}<footer class="en-foot">{SOURCE[app.unit]}</footer>{/if}
 </div>

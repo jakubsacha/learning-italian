@@ -1,14 +1,28 @@
-/** Start podstrony z angielskim (Unit 2). Ten sam zapis i ta sama mowa co reszta. */
+/**
+ * Start podstrony z angielskim. Zapis jest w przeglądarce, a po zalogowaniu
+ * jego kopia trafia do chmury (Supabase) — wyczyszczone ciasteczka nic nie zabierają.
+ */
 
 import { mount } from "svelte";
 import App from "./ui/App.svelte";
 import "../ui/app.css";
 import "./angielski.css";
 import { English } from "./app.svelte.js";
+import { CloudSync, observed } from "./sync.svelte.js";
+import type { EnglishCloud } from "./cloud.js";
 import { browserStore, memoryStore } from "../storage/stores.js";
 import { webSpeech } from "../adapters/web-speech.js";
+import { cloudConfigured } from "../config.js";
 
-const store = (() => {
+const UNDER_TEST = import.meta.env.MODE === "test";
+
+async function loadCloud(): Promise<EnglishCloud | null> {
+  if (UNDER_TEST) return (await import("./cloud-fake.js")).fakeCloud();
+  if (!cloudConfigured()) return null;
+  return (await import("./cloud-supabase.js")).supabaseCloud();
+}
+
+const base = (() => {
   try {
     return browserStore(window.localStorage);
   } catch {
@@ -16,7 +30,17 @@ const store = (() => {
   }
 })();
 
+let sync: CloudSync | null = null;
+const store = observed(base, () => sync?.schedule());
 const app = new English({ store, speech: webSpeech(window.speechSynthesis, "en-GB") });
+sync = new CloudSync(store, app);
+void sync.connect(loadCloud().catch(() => null));
+
+// Przy zamykaniu karty wysyłamy to, co czeka.
+addEventListener("pagehide", () => void sync?.flush());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") void sync?.flush();
+});
 
 const target = document.getElementById("app");
-if (target !== null) mount(App, { target, props: { app } });
+if (target !== null) mount(App, { target, props: { app, sync } });

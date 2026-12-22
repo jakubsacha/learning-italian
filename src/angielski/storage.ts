@@ -3,6 +3,7 @@
 import type { KeyValueStore } from "../ports/storage.js";
 import { CARDS, SECTIONS, UNITS, type SectionId, type Unit } from "./words.js";
 import { EMPTY_PROGRESS, EXERCISES, type ExId, type HaveProgress } from "./have.js";
+import { decodeRewards, type RewardsState } from "./rewards.js";
 
 export const KEYS = {
   sections: "angielski.sections",
@@ -11,6 +12,8 @@ export const KEYS = {
   unit: "angielski.unit",
   check: "angielski.check",
   have: "angielski.have",
+  rewards: "angielski.rewards",
+  week: "angielski.week",
 } as const;
 
 /** Bez zapisu startujemy od najnowszego unitu — tego, który właśnie jest w szkole. */
@@ -73,4 +76,18 @@ export function readHave(store: KeyValueStore): HaveProgress {
     best: table(r["best"], (id) => EXERCISES.find((e) => e.id === id)?.size ?? 0),
     unlocked: r["unlocked"] === true,
   };
+}
+
+export const readRewards = (store: KeyValueStore): RewardsState => decodeRewards(store.read(KEYS.rewards));
+
+/** Gwiazdki zdobyte w bieżącym tygodniu (do rankingu tygodnia). */
+export type WeekStars = { readonly k: string; readonly n: number };
+
+export function readWeek(store: KeyValueStore): WeekStars {
+  const raw = store.read(KEYS.week);
+  if (typeof raw !== "object" || raw === null) return { k: "", n: 0 };
+  const r = raw as Record<string, unknown>;
+  const k = typeof r["k"] === "string" && /^\d{4}-W\d{2}$/.test(r["k"]) ? r["k"] : "";
+  const n = typeof r["n"] === "number" && Number.isFinite(r["n"]) && r["n"] >= 0 ? Math.floor(r["n"]) : 0;
+  return k === "" ? { k: "", n: 0 } : { k, n };
 }

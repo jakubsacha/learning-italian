@@ -127,6 +127,24 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
   snowflake, star, angel, ball, candle, mistletoe, candy cane, carols) w fiszkach, grze i liście,
   plus gra „Ubierz choinkę”: każda dobra odpowiedź wiesza ozdobę, a przy 70% dobrych zapala się
   gwiazda na czubku.
+- **Działy jak w podręczniku**: Unit 2, Unit 3 (dwa bloki: „Pokoje i meble” i „There is / are”),
+  Unit 4 (Be / have got) i 🎄 Extra. Każdy przedmiot ma osobną aplikację (angielski, historia, wieki).
+- **🎁 Nagrody**: gwiazdki z nauki wydaje się w sklepiku — 🏠 *Mój pokój* (meble z Unitu 3 stają
+  w pokoju; dotknięcie czyta nazwę, pod spodem zdanie z „there is”) i 🐾 *Zwierzątko* (do wyboru
+  za darmo, ubrania z Unitu 2, zdanie z „has got / hasn't got”, karmienie — serduszka spadają o jedno
+  dziennie). Logika w `src/angielski/rewards.ts`. W rankingu liczą się wszystkie zdobyte gwiazdki,
+  także wydane.
+- **👤 Konto i ☁️ chmura**: pseudonim + hasło, bez e-maila (adres `pseudonim@angielski.learning-italian.app`
+  na tym samym projekcie Supabase co kurs włoski, ale z osobnymi tabelami). Przeglądarka zostaje
+  głównym zapisem; po zalogowaniu cały postęp (`snapshot.ts`) jest scalany z chmurą i każda zmiana
+  leci w tle. Scalanie niczego nie zabiera: gwiazdki i zaliczenia biorą większą liczbę, umiane słówka
+  i kupione rzeczy się sumują — wyczyszczone ciasteczka albo nowy telefon = wystarczy się zalogować.
+- **🏆 Ranking** tygodnia (od poniedziałku, tydzień ISO) i ogólny — tylko pseudonimy i gwiazdki,
+  widoczne dla zalogowanych.
+- **Jednorazowo w Supabase**: SQL Editor → wklej `supabase-angielski.sql` → Run. Tworzy tabele
+  `english_progress` (postęp, widzi go tylko właściciel) i `english_scores` (ranking). „Confirm email”
+  musi być wyłączone (jest — kurs włoski też tego wymaga). Do tego czasu aplikacja działa lokalnie,
+  a w koncie pokazuje, że trzeba uruchomić ten plik.
 - **Rysunki** ubrań i rzeczy są własne (`art.ts`), bo emoji nie odróżniają płaszcza od kurtki
   ani bluzy od swetra; przymiotniki i pytania mają emoji.
 - Zapis pod kluczami `angielski.*`, nic nie miesza się z resztą. Postęp jest w przeglądarce,

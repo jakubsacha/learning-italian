@@ -194,7 +194,7 @@ test("pytania: „Kto to?” — odpowiedzi z tabelki odsiewają podejrzanych", 
 });
 
 test("Unit 3: tylko 13 słówek z zeszytu i trzy pokoje", async ({ page }) => {
-  await page.locator('[data-unit="3"]').click();
+  await page.locator('[data-group="3"]').click();
   await expect(page.locator('[data-unit="3"]')).toHaveAttribute("aria-pressed", "true");
   await expect(cards(page).getByTestId("count")).toHaveText("0 / 13");
   await expect(page.getByRole("tab")).toHaveText(["🃏 Fiszki", "🎮 Gra", "🏠 Pokoje", "📖 Słówka"]);
@@ -205,14 +205,14 @@ test("Unit 3: tylko 13 słówek z zeszytu i trzy pokoje", async ({ page }) => {
   // przejście do Unitu 2 nie psuje jego wyboru działów
   await page.locator('[data-unit="2"]').click();
   await expect(page.getByTestId("panel-list").locator(".word-tile")).toHaveCount(39);
-  await page.locator('[data-unit="3"]').click();
+  await page.locator('[data-group="3"]').click();
   await expect(page.getByTestId("panel-list").locator(".word-tile")).toHaveCount(9);
   await page.reload({ waitUntil: "networkidle" });
   await expect(cards(page).getByTestId("count")).toHaveText("0 / 9");
 });
 
 test("Unit 3: link do karty pracy prowadzi do PDF-a", async ({ page }) => {
-  await page.locator('[data-unit="3"]').click();
+  await page.locator('[data-group="3"]').click();
   const href = await page.getByTestId("print").getAttribute("href");
   const res = await page.request.get(new URL(href ?? "", page.url()).toString());
   expect(res.status()).toBe(200);
@@ -222,7 +222,7 @@ test("Unit 3: link do karty pracy prowadzi do PDF-a", async ({ page }) => {
 });
 
 test("Unit 3: gra w pokoje — mebel do właściwego pokoju, zdanie z odpowiedzią", async ({ page }) => {
-  await page.locator('[data-unit="3"]').click();
+  await page.locator('[data-group="3"]').click();
   await page.getByRole("tab", { name: /Pokoje/ }).click();
   const panel = page.getByTestId("panel-rooms");
   const where: Record<string, string> = {
@@ -248,7 +248,7 @@ test("na telefonie nic nie wystaje poza ekran", async ({ page }) => {
     await page.getByRole("tab", { name: tab }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), String(tab)).toBe(false);
   }
-  await page.locator('[data-unit="3"]').click();
+  await page.locator('[data-group="3"]').click();
   for (const tab of [/Fiszki/, /Gra/, /Pokoje/, /Słówka/]) {
     await page.getByRole("tab", { name: tab }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), String(tab)).toBe(false);

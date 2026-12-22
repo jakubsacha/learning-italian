@@ -1,12 +1,41 @@
 /**
- * Stan podstrony z angielskim: wybrane działy, słówka „umiem" i zebrane gwiazdki.
- * Zapis i jego odczyt są w `storage.ts`.
+ * Stan podstrony z angielskim: wybrane działy, słówka „umiem", zebrane gwiazdki
+ * i kupione za nie nagrody. Zapis i jego odczyt są w `storage.ts`; chmura
+ * (gdy ktoś jest zalogowany) dostaje kopię przez `sync.svelte.ts`.
  */
 
 import type { KeyValueStore } from "../ports/storage.js";
 import type { Speech } from "../ports/speech.js";
 import { CARDS, activeIn, cardsOf, inSections, sectionsOf, type Card, type SectionId, type Unit } from "./words.js";
-import { ALL, KEYS, LATEST_UNIT, readCheck, readHave, readKnown, readSections, readStars, readUnit, type CheckSaved } from "./storage.js";
+import {
+  ALL,
+  KEYS,
+  LATEST_UNIT,
+  readCheck,
+  readHave,
+  readKnown,
+  readRewards,
+  readSections,
+  readStars,
+  readUnit,
+  readWeek,
+  type CheckSaved,
+  type WeekStars,
+} from "./storage.js";
+import {
+  EMPTY_REWARDS,
+  balanceOf,
+  buyClothes,
+  buyRoom,
+  choosePet,
+  dayKey,
+  feed,
+  wear,
+  weekKey,
+  type Buy,
+  type PetKind,
+  type RewardsState,
+} from "./rewards.js";
 import { EMPTY_PROGRESS, afterRound, exercise, mastered, stage2Open, type ExId, type HaveProgress } from "./have.js";
 
 export class English {
@@ -22,6 +51,13 @@ export class English {
   check = $state<CheckSaved>({ best: 0, runs: 0 });
   /** Blok „Be / have got": zaliczenia ćwiczeń i odblokowanie Etapu 2. */
   have = $state<HaveProgress>(EMPTY_PROGRESS);
+  /** Gwiazdki z bieżącego tygodnia — do rankingu tygodnia. */
+  week = $state<WeekStars>({ k: "", n: 0 });
+  /** Pokój, zwierzątko i wydane gwiazdki. */
+  rewards = $state<RewardsState>(EMPTY_REWARDS);
+
+  /** Gwiazdki do wydania: zdobyte minus wydane. */
+  readonly balance: number = $derived(balanceOf(this.stars, this.rewards));
 
   /** Działy bieżącego unitu, z których bierzemy karty. */
   readonly active: ReadonlySet<SectionId> = $derived(activeIn(this.unit, this.sections));
@@ -30,15 +66,67 @@ export class English {
   /** Wszystkie karty bieżącego unitu — np. na złe odpowiedzi w grze. */
   readonly unitCards: readonly Card[] = $derived(cardsOf(this.unit));
 
-  constructor(deps: { store: KeyValueStore; speech: Speech }) {
+  readonly #now: () => Date;
+
+  constructor(deps: { store: KeyValueStore; speech: Speech; now?: () => Date }) {
     this.#store = deps.store;
     this.speech = deps.speech;
-    this.unit = readUnit(deps.store);
-    this.sections = readSections(deps.store);
-    this.known = readKnown(deps.store);
-    this.stars = readStars(deps.store);
-    this.check = readCheck(deps.store);
-    this.have = readHave(deps.store);
+    this.#now = deps.now ?? (() => new Date());
+    this.reload();
+  }
+
+  /** Czyta wszystko z zapisu od nowa — np. po scaleniu z chmurą. */
+  reload(): void {
+    const store = this.#store;
+    this.unit = readUnit(store);
+    this.sections = readSections(store);
+    this.known = readKnown(store);
+    this.stars = readStars(store);
+    this.check = readCheck(store);
+    this.have = readHave(store);
+    this.week = readWeek(store);
+    this.rewards = readRewards(store);
+  }
+
+  today(): string {
+    return dayKey(this.#now());
+  }
+
+  currentWeek(): string {
+    return weekKey(this.#now());
+  }
+
+  /** Gwiazdki tego tygodnia (po zmianie tygodnia liczone od zera). */
+  weekStars(): number {
+    return this.week.k === this.currentWeek() ? this.week.n : 0;
+  }
+
+  #setRewards(result: Buy): string | null {
+    if (!result.ok) return result.why;
+    this.rewards = result.state;
+    this.#store.write(KEYS.rewards, result.state);
+    return null;
+  }
+
+  /** Kupno mebla do pokoju; zwraca powód odmowy albo `null`, gdy się udało. */
+  buyRoom(id: string): string | null {
+    return this.#setRewards(buyRoom(this.rewards, this.stars, id, this.#now().getTime()));
+  }
+
+  buyClothes(id: string): string | null {
+    return this.#setRewards(buyClothes(this.rewards, this.stars, id, this.#now().getTime()));
+  }
+
+  feedPet(): string | null {
+    return this.#setRewards(feed(this.rewards, this.stars, this.today(), this.#now().getTime()));
+  }
+
+  wear(id: string): void {
+    this.#setRewards({ ok: true, state: wear(this.rewards, id, this.#now().getTime()) });
+  }
+
+  choosePet(pet: PetKind): void {
+    this.#setRewards({ ok: true, state: choosePet(this.rewards, pet, this.#now().getTime()) });
   }
 
   setUnit(unit: Unit): void {
@@ -112,6 +200,9 @@ export class English {
     if (n <= 0) return;
     this.stars += n;
     this.#store.write(KEYS.stars, this.stars);
+    const k = this.currentWeek();
+    this.week = { k, n: (this.week.k === k ? this.week.n : 0) + n };
+    this.#store.write(KEYS.week, this.week);
   }
 
   say(text: string): void {
