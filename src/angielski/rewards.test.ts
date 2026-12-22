@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  AVATARS,
   CLOTHES,
+  avatarEmoji,
+  buyAvatar,
   EMPTY_REWARDS,
   FOOD_PRICE,
   ROOM_ITEMS,
@@ -108,6 +111,34 @@ describe("sklepik", () => {
   });
 });
 
+describe("awatary", () => {
+  it("gwiazdka jest darmowa; kupno kosztuje i od razu wybiera; kupiony można wybrać za darmo", () => {
+    expect(AVATARS[0]?.price).toBe(0);
+    for (const a of AVATARS) expect(a.id).toMatch(/^[a-z]{1,20}$/);
+    const fox = buyAvatar(EMPTY_REWARDS, 10, "fox", 1);
+    if (!fox.ok) throw new Error(fox.why);
+    expect(fox.state.avatar).toBe("fox");
+    expect(balanceOf(10, fox.state)).toBe(5);
+    const back = buyAvatar(fox.state, 10, "star", 2);
+    if (!back.ok) throw new Error(back.why);
+    expect(back.state.avatar).toBe("star");
+    const again = buyAvatar(back.state, 10, "fox", 3);
+    if (!again.ok) throw new Error(again.why);
+    expect(balanceOf(10, again.state)).toBe(5);
+    expect(buyAvatar(EMPTY_REWARDS, 3, "crown", 4)).toEqual({ ok: false, why: "Brakuje 22 ⭐." });
+    expect(avatarEmoji("fox")).toBe("🦊");
+    expect(avatarEmoji("nieznany")).toBe("⭐");
+  });
+
+  it("odczyt nie pozwala wybrać niekupionego awatara, scalanie sumuje kupione", () => {
+    expect(decodeRewards({ avatar: "crown" }).avatar).toBe("star");
+    expect(decodeRewards({ avatars: ["crown"], avatar: "crown" }).avatar).toBe("crown");
+    const m = mergeRewards({ ...EMPTY_REWARDS, avatars: ["fox"], avatar: "fox", at: 1 }, { ...EMPTY_REWARDS, avatars: ["cat"], avatar: "cat", at: 2 });
+    expect([...m.avatars].sort()).toEqual(["cat", "fox"]);
+    expect(m.avatar).toBe("cat");
+  });
+});
+
 describe("zapis w chmurze: zrzut i scalanie", () => {
   it("zrzut zapisu i odtworzenie z niego dają to samo", () => {
     const a = memoryStore();
@@ -145,17 +176,17 @@ describe("zapis w chmurze: zrzut i scalanie", () => {
     expect(m.stars).toBe(30);
     expect([...m.known].sort()).toEqual(["bed", "cap"]);
     expect(m.week).toEqual({ k: "2026-W52", n: 3 });
-    expect(scoreOf(m, "2026-W52")).toEqual({ stars: 30, week: "2026-W52", weekStars: 3 });
+    expect(scoreOf(m, "2026-W52")).toEqual({ stars: 30, week: "2026-W52", weekStars: 3, avatar: "star" });
     expect(scoreOf(m, "2026-W53").weekStars).toBe(0);
   });
 });
 
 describe("ranking", () => {
   const scores: Score[] = [
-    { username: "ola", stars: 40, week: "2026-W52", weekStars: 5 },
-    { username: "kuba", stars: 30, week: "2026-W52", weekStars: 12 },
-    { username: "ala", stars: 30, week: "2026-W51", weekStars: 50 },
-    { username: "zero", stars: 0, week: "2026-W52", weekStars: 0 },
+    { username: "ola", stars: 40, week: "2026-W52", weekStars: 5, avatar: "star" },
+    { username: "kuba", stars: 30, week: "2026-W52", weekStars: 12, avatar: "star" },
+    { username: "ala", stars: 30, week: "2026-W51", weekStars: 50, avatar: "star" },
+    { username: "zero", stars: 0, week: "2026-W52", weekStars: 0, avatar: "star" },
   ];
 
   it("tydzień: tylko gwiazdki z bieżącego tygodnia; ogólny: wszystkie; zera nie ma", () => {

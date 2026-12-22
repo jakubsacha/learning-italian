@@ -11,14 +11,14 @@ test.beforeEach(async ({ page }) => {
   await page.reload({ waitUntil: "networkidle" });
 });
 
-test("Christmas: 12 słówek, fiszki, gra i lista bez wyboru działów", async ({ page }) => {
+test("Christmas: 20 słówek, fiszki, gra i lista bez wyboru działów", async ({ page }) => {
   await expect(page.locator('[data-unit="xmas"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("tab")).toHaveText(["🃏 Fiszki", "🎮 Gra", "🎄 Choinka", "📖 Słówka"]);
   await expect(page.locator(".chips")).toHaveCount(0);
-  await expect(page.getByTestId("panel-cards").getByTestId("count")).toHaveText("0 / 12");
+  await expect(page.getByTestId("panel-cards").getByTestId("count")).toHaveText("0 / 20");
   await page.getByRole("tab", { name: /Słówka/ }).click();
   const list = page.getByTestId("panel-list");
-  await expect(list.locator(".word-tile")).toHaveCount(12);
+  await expect(list.locator(".word-tile")).toHaveCount(20);
   await expect(list.locator('.word-tile[data-word="mistletoe"]')).toContainText("jemioła");
   await page.getByRole("tab", { name: /Gra/ }).click();
   await expect(page.getByTestId("panel-game").locator(".choice")).toHaveCount(4);

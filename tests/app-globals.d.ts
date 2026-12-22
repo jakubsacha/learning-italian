@@ -16,7 +16,7 @@ declare global {
     __EN_DB?: {
       users: { id: string; username: string; password: string }[];
       progress: Record<string, unknown>;
-      scores: Record<string, { username: string; stars: number; week: string; week_stars: number }>;
+      scores: Record<string, { username: string; stars: number; week: string; week_stars: number; avatar?: string }>;
       broken?: boolean;
     };
   }

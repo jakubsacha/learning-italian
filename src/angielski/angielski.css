@@ -1653,6 +1653,35 @@ button.stars-count {
   color: #fff;
 }
 
+.avatar-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.avatar-now p {
+  margin: 0;
+}
+
+.avatar-big {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.avatar-emoji {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.avatar-emoji.small {
+  font-size: 1.5rem;
+}
+
 /* Ranking i konto */
 .ranking {
   list-style: none;

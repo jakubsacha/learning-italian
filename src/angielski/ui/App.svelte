@@ -9,6 +9,7 @@
   import Rewards from "./Rewards.svelte";
   import Ranking from "./Ranking.svelte";
   import Account from "./Account.svelte";
+  import { avatarEmoji } from "../rewards.js";
   import Flash from "./Flash.svelte";
   import Game from "./Game.svelte";
   import List from "./List.svelte";
@@ -157,7 +158,7 @@
   <nav class="views" aria-label="Widok">
     {#each VIEWS as [id, label] (id)}
       <button aria-pressed={view === id} data-view={id} onclick={() => (view = id)}>
-        {id === "account" && sync.user !== null ? `👤 ${sync.user}` : label}
+        {id === "account" && sync.user !== null ? `${avatarEmoji(app.rewards.avatar)} ${sync.user}` : label}
       </button>
     {/each}
   </nav>

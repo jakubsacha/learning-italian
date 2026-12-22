@@ -95,8 +95,12 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
 }
 
 /** Wynik do rankingu: wszystkie zdobyte gwiazdki (wydane też się liczą) i te z tego tygodnia. */
-export const scoreOf = (s: Snapshot, currentWeek: string): { stars: number; week: string; weekStars: number } => ({
+export const scoreOf = (
+  s: Snapshot,
+  currentWeek: string,
+): { stars: number; week: string; weekStars: number; avatar: string } => ({
   stars: s.stars,
   week: currentWeek,
   weekStars: s.week.k === currentWeek ? s.week.n : 0,
+  avatar: s.rewards.avatar,
 });

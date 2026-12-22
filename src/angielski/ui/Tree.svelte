@@ -20,7 +20,11 @@
     [24, 65], [41, 63], [59, 64], [76, 66], [35, 77], [65, 78],
   ];
 
-  let deck = $state<readonly Card[]>(shuffle(cardsOf("xmas"), systemRng));
+  /** Na choince jest 12 miejsc — runda to 12 losowych słówek ze wszystkich świątecznych. */
+  const ROUND = 12;
+  const newDeck = (): Card[] => shuffle(cardsOf("xmas"), systemRng).slice(0, ROUND);
+
+  let deck = $state<readonly Card[]>(newDeck());
   let index = $state(0);
   let picked = $state<string | null>(null);
   let choices = $state<readonly Card[]>([]);
@@ -39,7 +43,7 @@
   }
 
   function start(): void {
-    deck = shuffle(cardsOf("xmas"), systemRng);
+    deck = newDeck();
     index = 0;
     hung = [];
     deal();

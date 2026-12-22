@@ -120,7 +120,7 @@ test("konto: rejestracja zapisuje postęp w chmurze; po wyczyszczeniu przegląda
   await a.getByTestId("nick").fill("ola_kot");
   await a.getByTestId("signup").click();
   await expect(a.getByTestId("account-in")).toContainText("Cześć, ola_kot!");
-  await expect(page.locator('[data-view="account"]')).toHaveText("👤 ola_kot");
+  await expect(page.locator('[data-view="account"]')).toHaveText("⭐ ola_kot");
   await expect(a.getByTestId("sync-status")).toContainText("zapisane w chmurze");
   const saved = await page.evaluate(() => window.__EN_DB?.progress["id-ola_kot"] as { stars: number; rewards: { room: string[] } });
   expect(saved.stars).toBe(15);
@@ -249,4 +249,32 @@ test("na telefonie nic nie wystaje poza ekran w sklepiku, rankingu i koncie", as
     await page.locator(`[data-view=${v}]`).click();
     expect(await overflow(), v).toBe(false);
   }
+});
+
+test("awatary: kupno za gwiazdki, wybór kupionego za darmo, awatar przy pseudonimie i w rankingu", async ({ page }) => {
+  await cloud(page, { users: [{ id: "id-ola", username: "ola", password: "haslo12" }], progress: {}, scores: {} });
+  await page.goto("/angielski/index.html");
+  await fresh(page, 20);
+  await page.locator('[data-view="rewards"]').click();
+  const p = page.getByTestId("panel-rewards");
+  await p.getByTestId("rewards-avatar").click();
+  await expect(p.getByTestId("avatar-now")).toContainText("⭐");
+  await p.locator("[data-avatar=crown]").click();
+  await expect(p.getByTestId("shop-note")).toHaveText("Brakuje 5 ⭐.");
+  await p.locator("[data-avatar=fox]").click();
+  await expect(p.getByTestId("avatar-now")).toContainText("🦊");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 15");
+  await p.locator("[data-avatar=star]").click();
+  await p.locator("[data-avatar=fox]").click();
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 15");
+
+  await page.locator('[data-view="account"]').click();
+  await page.getByTestId("nick").fill("ola");
+  await page.getByTestId("password").fill("haslo12");
+  await page.getByTestId("login").click();
+  await expect(page.locator('[data-view="account"]')).toHaveText("🦊 ola");
+  await page.locator('[data-view="ranking"]').click();
+  await page.getByTestId("rank-all").click();
+  await expect(page.getByTestId("ranking").locator("li.me [data-test=row-avatar]")).toHaveText("🦊");
+  expect(await page.evaluate(() => window.__EN_DB?.scores["id-ola"]?.avatar)).toBe("fox");
 });

@@ -233,6 +233,34 @@ const ART_BASE = {
     <path ${O} fill="#81c784" d="M50 34Q36 56 44 80Q60 60 50 34Z"/>
     <path ${O} fill="#66bb6a" d="M50 34Q66 58 60 84Q44 62 50 34Z"/>
     <g fill="#fff" stroke="#23384d" stroke-width="2"><circle cx="46" cy="42" r="5"/><circle cx="56" cy="44" r="5"/><circle cx="50" cy="52" r="5"/></g>`,
+  gingerbread: `
+    <path ${O} fill="#c27c3e" d="M50 8A14 14 0 1 1 49.9 8ZM36 34H64L82 44Q88 48 84 54Q80 58 74 54L66 50V62L78 86Q80 92 74 94Q68 96 66 90L56 74H44L34 90Q32 96 26 94Q20 92 22 86L34 62V50L26 54Q20 58 16 54Q12 48 18 44Z"/>
+    <path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M40 26Q50 32 60 26M22 48L28 46M72 46L78 48M30 88L34 84M70 88L66 84"/>
+    <g fill="#23384d"><circle cx="44" cy="18" r="2.5"/><circle cx="56" cy="18" r="2.5"/></g>
+    <g fill="#e53935"><circle cx="50" cy="44" r="3"/><circle cx="50" cy="54" r="3"/><circle cx="50" cy="64" r="3"/></g>`,
+  lights: `
+    <path fill="none" stroke="#23384d" stroke-width="3" stroke-linecap="round" d="M4 20Q27 46 50 24Q73 2 96 30"/>
+    <g stroke="#23384d" stroke-width="2.5">
+      <path fill="#e53935" d="M14 34L18 33L22 46Q20 52 16 50Q12 48 14 34Z"/>
+      <path fill="#ffca28" d="M32 40L36 40L38 54Q35 59 32 56Q29 53 32 40Z"/>
+      <path fill="#43a047" d="M52 26L56 27L56 41Q53 46 50 43Q48 39 52 26Z"/>
+      <path fill="#1e88e5" d="M70 16L74 18L72 32Q69 36 66 33Q64 29 70 16Z"/>
+      <path fill="#ab47bc" d="M86 22L90 25L86 38Q82 41 80 37Q79 33 86 22Z"/>
+    </g>
+    <path fill="none" stroke="#23384d" stroke-width="3" stroke-linecap="round" d="M4 62Q27 88 50 66Q73 44 96 72"/>
+    <g stroke="#23384d" stroke-width="2.5">
+      <path fill="#ffca28" d="M14 76L18 75L22 88Q20 94 16 92Q12 90 14 76Z"/>
+      <path fill="#1e88e5" d="M32 82L36 82L38 96Q35 100 32 97Q29 94 32 82Z"/>
+      <path fill="#e53935" d="M52 68L56 69L56 83Q53 88 50 85Q48 81 52 68Z"/>
+      <path fill="#43a047" d="M70 58L74 60L72 74Q69 78 66 75Q64 71 70 58Z"/>
+    </g>`,
+  cracker: `
+    <path ${O} fill="#e53935" d="M26 40L74 40L74 60L26 60Z"/>
+    <path ${O} fill="#c62828" d="M26 40L8 30L12 50L8 70L26 60Z"/>
+    <path ${O} fill="#c62828" d="M74 40L92 30L88 50L92 70L74 60Z"/>
+    <path fill="none" stroke="#ffca28" stroke-width="4" d="M32 40V60M68 40V60"/>
+    <path fill="none" stroke="#fff59d" stroke-width="3" stroke-dasharray="4 4" d="M40 50H60"/>
+    <g fill="#ffca28"><circle cx="50" cy="22" r="3"/><circle cx="40" cy="16" r="2"/><circle cx="60" cy="14" r="2"/><circle cx="46" cy="80" r="2.5"/><circle cx="58" cy="84" r="2"/></g>`,
 } satisfies Record<string, string>;
 
 /** Pokój w przekroju: ściana, podłoga, ewentualnie kafelki. */

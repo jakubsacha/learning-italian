@@ -65,6 +65,33 @@ export const CLOTHES: readonly Clothes[] = [
   { id: "trainers", en: "trainers", pl: "trampki", price: 5, art: "trainers", slot: "feet" },
 ];
 
+/** Awatar przy pseudonimie (w rankingu i w koncie). Pierwszy jest darmowy. */
+export type Avatar = { readonly id: string; readonly emoji: string; readonly en: string; readonly price: number };
+
+export const AVATARS: readonly Avatar[] = [
+  { id: "star", emoji: "⭐", en: "a star", price: 0 },
+  { id: "cat", emoji: "🐱", en: "a cat", price: 3 },
+  { id: "frog", emoji: "🐸", en: "a frog", price: 4 },
+  { id: "fox", emoji: "🦊", en: "a fox", price: 5 },
+  { id: "panda", emoji: "🐼", en: "a panda", price: 5 },
+  { id: "snowman", emoji: "⛄", en: "a snowman", price: 6 },
+  { id: "penguin", emoji: "🐧", en: "a penguin", price: 6 },
+  { id: "tiger", emoji: "🐯", en: "a tiger", price: 8 },
+  { id: "robot", emoji: "🤖", en: "a robot", price: 8 },
+  { id: "alien", emoji: "👽", en: "an alien", price: 8 },
+  { id: "unicorn", emoji: "🦄", en: "a unicorn", price: 10 },
+  { id: "santa", emoji: "🎅", en: "Santa Claus", price: 10 },
+  { id: "princess", emoji: "👸", en: "a princess", price: 12 },
+  { id: "dragon", emoji: "🐲", en: "a dragon", price: 12 },
+  { id: "wizard", emoji: "🧙", en: "a wizard", price: 14 },
+  { id: "superhero", emoji: "🦸", en: "a superhero", price: 15 },
+  { id: "astronaut", emoji: "🧑‍🚀", en: "an astronaut", price: 18 },
+  { id: "rainbow", emoji: "🌈", en: "a rainbow", price: 20 },
+  { id: "crown", emoji: "👑", en: "a crown", price: 25 },
+];
+
+export const avatarEmoji = (id: string): string => AVATARS.find((a) => a.id === id)?.emoji ?? "⭐";
+
 /** Jedzenie podnosi humor zwierzątka; humor spada o jedno serduszko dziennie. */
 export const FOOD_PRICE = 2;
 export const FOOD_HEARTS = 2;
@@ -80,6 +107,9 @@ export type RewardsState = {
   readonly heartsDay: string;
   /** Ile gwiazdek poszło na jedzenie (meble i ubrania liczą się z listy posiadanych). */
   readonly foodSpent: number;
+  /** Kupione awatary i ten wybrany (darmowa gwiazdka jest zawsze). */
+  readonly avatars: readonly string[];
+  readonly avatar: string;
   /** Kiedy ostatnio coś zmieniono (ms) — przy scalaniu wygrywa nowszy strój i zwierzątko. */
   readonly at: number;
 };
@@ -92,6 +122,8 @@ export const EMPTY_REWARDS: RewardsState = {
   hearts: 0,
   heartsDay: "",
   foodSpent: 0,
+  avatars: [],
+  avatar: "star",
   at: 0,
 };
 
@@ -99,7 +131,12 @@ const price = (list: readonly { readonly id: string; readonly price: number }[],
   ids.reduce((sum, id) => sum + (list.find((x) => x.id === id)?.price ?? 0), 0);
 
 /** Ile gwiazdek wydano łącznie. */
-export const spentOf = (r: RewardsState): number => price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + r.foodSpent;
+export const spentOf = (r: RewardsState): number =>
+  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + r.foodSpent;
+
+/** Czy awatar jest dostępny: darmowy albo kupiony. */
+export const ownsAvatar = (r: RewardsState, id: string): boolean =>
+  AVATARS.some((a) => a.id === id && (a.price === 0 || r.avatars.includes(id)));
 
 /** Ile gwiazdek można jeszcze wydać. */
 export const balanceOf = (earned: number, r: RewardsState): number => Math.max(0, earned - spentOf(r));
@@ -155,6 +192,15 @@ export function wear(r: RewardsState, id: string, now: number): RewardsState {
   return { ...r, wearing: [...others, id], at: now };
 }
 
+/** Kupno awatara — od razu staje się wybranym. */
+export function buyAvatar(r: RewardsState, earned: number, id: string, now: number): Buy {
+  const item = AVATARS.find((x) => x.id === id);
+  if (item === undefined) return { ok: false, why: "Nie ma takiego awatara." };
+  if (ownsAvatar(r, id)) return { ok: true, state: { ...r, avatar: id, at: now } };
+  if (balanceOf(earned, r) < item.price) return { ok: false, why: `Brakuje ${item.price - balanceOf(earned, r)} ⭐.` };
+  return { ok: true, state: { ...r, avatars: [...r.avatars, id], avatar: id, at: now } };
+}
+
 export const choosePet = (r: RewardsState, pet: PetKind, now: number): RewardsState => ({ ...r, pet, at: now });
 
 /** Serduszka dziś: tyle, ile było, minus po jednym za każdy dzień bez jedzenia. */
@@ -207,6 +253,10 @@ const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v)
 
 export function decodeRewards(raw: unknown): RewardsState {
   if (typeof raw !== "object" || raw === null) return EMPTY_REWARDS;
+  return decodeChosen((raw as Record<string, unknown>)["avatar"], decodeBase(raw));
+}
+
+function decodeBase(raw: object): RewardsState {
   const r = raw as Record<string, unknown>;
   const closet = ids(r["closet"], CLOTHES);
   const wearing = ids(r["wearing"], CLOTHES).filter((w) => closet.includes(w));
@@ -219,9 +269,17 @@ export function decodeRewards(raw: unknown): RewardsState {
     hearts: Math.min(MAX_HEARTS, Math.floor(num(r["hearts"]))),
     heartsDay: typeof r["heartsDay"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r["heartsDay"]) ? r["heartsDay"] : "",
     foodSpent: Math.floor(num(r["foodSpent"])),
+    avatars: ids(r["avatars"], AVATARS).filter((a) => (AVATARS.find((x) => x.id === a)?.price ?? 0) > 0),
+    avatar: "star",
     at: num(r["at"]),
   };
 }
+
+/** Wybrany awatar — tylko taki, który wolno mieć; inaczej darmowa gwiazdka. */
+const decodeChosen = (raw: unknown, base: RewardsState): RewardsState => {
+  const chosen = typeof raw === "string" && ownsAvatar(base, raw) ? raw : "star";
+  return { ...base, avatar: chosen };
+};
 
 /**
  * Scalanie dwóch urządzeń: kupione rzeczy się sumują (nic nie znika), wydatki na
@@ -238,6 +296,8 @@ export function mergeRewards(a: RewardsState, b: RewardsState): RewardsState {
     hearts: newer.hearts,
     heartsDay: newer.heartsDay,
     foodSpent: Math.max(a.foodSpent, b.foodSpent),
+    avatars: [...new Set([...a.avatars, ...b.avatars])],
+    avatar: newer.avatar,
     at: Math.max(a.at, b.at),
   };
 }

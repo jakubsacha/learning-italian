@@ -63,10 +63,11 @@ describe("Unit 3 — tylko pokoje i meble z zeszytu", () => {
 });
 
 describe("Christmas — słówka świąteczne z zeszytu", () => {
-  it("dwanaście słówek z obrazkami, w pisowni poprawionej względem zeszytu", () => {
+  it("dwadzieścia słówek z obrazkami, w pisowni poprawionej względem zeszytu", () => {
     expect(cardsOf("xmas").map((c) => c.en)).toEqual([
       "stocking", "Santa Claus", "reindeer", "present", "snowflake", "star",
       "angel", "ball", "candle", "mistletoe", "candy cane", "carols",
+      "Christmas tree", "snowman", "sleigh", "gingerbread man", "elf", "lights", "cracker", "bells",
     ]);
     for (const c of cardsOf("xmas")) {
       if ("draw" in c.art) expect(ART[c.art.draw], c.en).toBeDefined();

@@ -51,5 +51,9 @@ drop policy if exists "english_scores own update" on public.english_scores;
 create policy "english_scores own update" on public.english_scores
   for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+-- Awatar kupiony za gwiazdki (identyfikator, np. „fox"). Dodane później — stąd osobno.
+alter table public.english_scores add column if not exists avatar text not null default 'star'
+  check (avatar ~ '^[a-z]{1,20}$');
+
 create index if not exists english_scores_stars on public.english_scores (stars desc);
 create index if not exists english_scores_week on public.english_scores (week, week_stars desc);

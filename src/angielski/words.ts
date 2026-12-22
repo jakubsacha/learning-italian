@@ -179,6 +179,14 @@ export const CARDS: readonly Card[] = [
   xm("mistletoe", "jemioła", "misltoł", { draw: "mistletoe" }),
   xm("candy cane", "laska cukrowa", "kendi kejn", { draw: "candycane" }),
   xm("carols", "kolędy", "kerolz", { emoji: "🎶" }),
+  xm("Christmas tree", "choinka", "krismas tri", { emoji: "🎄" }),
+  xm("snowman", "bałwan", "snołmen", { emoji: "⛄" }),
+  xm("sleigh", "sanie", "slej", { emoji: "🛷" }),
+  xm("gingerbread man", "piernikowy ludzik", "dżindżerbred men", { draw: "gingerbread" }),
+  xm("elf", "elf, pomocnik Mikołaja", "elf", { emoji: "🧝" }),
+  xm("lights", "lampki", "lajts", { draw: "lights" }),
+  xm("cracker", "świąteczny cracker (tuba z niespodzianką)", "kreker", { draw: "cracker" }),
+  xm("bells", "dzwonki", "belz", { emoji: "🔔" }),
 ];
 
 export const cardsOf = (unit: Unit): readonly Card[] => CARDS.filter((c) => unitOf(c.section) === unit);

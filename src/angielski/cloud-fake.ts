@@ -11,7 +11,7 @@ type FakeUser = { id: string; username: string; password: string };
 export type EnDb = {
   users: FakeUser[];
   progress: Record<string, unknown>;
-  scores: Record<string, { username: string; stars: number; week: string; week_stars: number }>;
+  scores: Record<string, { username: string; stars: number; week: string; week_stars: number; avatar?: string }>;
   /** Symulacja braku tabel w chmurze. */
   broken?: boolean;
 };
@@ -72,7 +72,13 @@ export function fakeCloud(): EnglishCloud | null {
       if (db.broken === true) return err("Chmura nie jest jeszcze przygotowana (trzeba uruchomić supabase-angielski.sql).");
       if (user === null) return err("Nie jesteś zalogowana.");
       db.progress[user.id] = JSON.parse(JSON.stringify(state));
-      db.scores[user.id] = { username: user.username, stars: score.stars, week: score.week, week_stars: score.weekStars };
+      db.scores[user.id] = {
+        username: user.username,
+        stars: score.stars,
+        week: score.week,
+        week_stars: score.weekStars,
+        avatar: score.avatar,
+      };
       return ok(true as const);
     },
     async scores() {

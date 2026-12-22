@@ -87,13 +87,14 @@ export async function supabaseCloud(): Promise<EnglishCloud> {
         stars: score.stars,
         week: score.week,
         week_stars: score.weekStars,
+        avatar: score.avatar,
         updated_at: at,
       });
       return s.error === null ? ok(true as const) : err(describe(s.error));
     },
 
     async scores() {
-      const { data, error } = await sb.from("english_scores").select("username,stars,week,week_stars").order("stars", { ascending: false }).limit(500);
+      const { data, error } = await sb.from("english_scores").select("username,stars,week,week_stars,avatar").order("stars", { ascending: false }).limit(500);
       if (error !== null) return err(describe(error));
       return ok((data ?? []).map(decodeScore).filter((s): s is Score => s !== null));
     },

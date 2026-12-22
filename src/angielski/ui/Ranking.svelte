@@ -3,6 +3,7 @@
   import type { English } from "../app.svelte.js";
   import type { CloudSync } from "../sync.svelte.js";
   import { ranking, type Score } from "../cloud.js";
+  import { avatarEmoji } from "../rewards.js";
 
   type Props = { app: English; sync: CloudSync; onaccount: () => void };
   let { app, sync, onaccount }: Props = $props();
@@ -55,6 +56,7 @@
       {#each rows as r, i (r.username)}
         <li class:me={r.username === sync.user} data-user={r.username}>
           <span class="place">{MEDAL[i] ?? i + 1}</span>
+          <span class="avatar-emoji small" data-test="row-avatar">{avatarEmoji(r.avatar)}</span>
           <b>{r.username}</b>
           <span class="pts">⭐ {kind === "all" ? r.stars : r.weekStars}</span>
         </li>

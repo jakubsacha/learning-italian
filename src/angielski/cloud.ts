@@ -14,6 +14,8 @@ export type Score = {
   readonly stars: number;
   readonly week: string;
   readonly weekStars: number;
+  /** Identyfikator awatara z `rewards.ts` („star", „fox"…). */
+  readonly avatar: string;
 };
 
 export type EnglishCloud = {
@@ -40,6 +42,7 @@ export const decodeScore = (v: unknown): Score | null => {
     stars: n(r["stars"]),
     week: typeof r["week"] === "string" ? r["week"] : "",
     weekStars: n(r["week_stars"] ?? r["weekStars"]),
+    avatar: typeof r["avatar"] === "string" ? r["avatar"] : "star",
   };
 };
 

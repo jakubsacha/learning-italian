@@ -25,6 +25,7 @@ import {
 import {
   EMPTY_REWARDS,
   balanceOf,
+  buyAvatar,
   buyClothes,
   buyRoom,
   choosePet,
@@ -115,6 +116,11 @@ export class English {
 
   buyClothes(id: string): string | null {
     return this.#setRewards(buyClothes(this.rewards, this.stars, id, this.#now().getTime()));
+  }
+
+  /** Kupno albo wybór awatara. */
+  buyAvatar(id: string): string | null {
+    return this.#setRewards(buyAvatar(this.rewards, this.stars, id, this.#now().getTime()));
   }
 
   feedPet(): string | null {
