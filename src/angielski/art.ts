@@ -261,6 +261,118 @@ const ART_BASE = {
     <path fill="none" stroke="#ffca28" stroke-width="4" d="M32 40V60M68 40V60"/>
     <path fill="none" stroke="#fff59d" stroke-width="3" stroke-dasharray="4 4" d="M40 50H60"/>
     <g fill="#ffca28"><circle cx="50" cy="22" r="3"/><circle cx="40" cy="16" r="2"/><circle cx="60" cy="14" r="2"/><circle cx="46" cy="80" r="2.5"/><circle cx="58" cy="84" r="2"/></g>`,
+  computer: `
+    <rect ${O} fill="#37474f" x="8" y="14" width="84" height="54" rx="5"/>
+    <rect fill="#80deea" x="15" y="21" width="70" height="40"/>
+    <path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M24 32H52M24 42H66M24 52H44"/>
+    <path ${O} fill="#90a4ae" d="M42 68H58L62 82H38Z"/><rect ${O} fill="#cfd8dc" x="18" y="82" width="64" height="10" rx="3"/>`,
+  clock: `
+    <circle ${O} fill="#ff8a65" cx="50" cy="50" r="42"/><circle ${O} fill="#fff" cx="50" cy="50" r="33"/>
+    <path fill="none" stroke="#23384d" stroke-width="4" stroke-linecap="round" d="M50 22V27M50 73V78M22 50H27M73 50H78"/>
+    <path fill="none" stroke="#e53935" stroke-width="5" stroke-linecap="round" d="M50 32V50L64 58"/>`,
+  fireplace: `
+    <path ${O} fill="#bf6a4a" d="M12 22H88V92H12Z"/><path ${O} fill="#8d6e63" d="M4 10H96V24H4Z"/>
+    <path fill="none" stroke="#8a4630" stroke-width="2" d="M12 40H26M74 40H88M12 58H26M74 58H88M12 76H26M74 76H88"/>
+    <path ${O} fill="#3e2723" d="M26 92V52Q26 36 50 36Q74 36 74 52V92Z"/>
+    <path ${O} fill="#ff7043" d="M50 46Q70 66 62 86H38Q30 72 42 62Q44 68 47 68Q44 56 50 46Z"/>
+    <path fill="#ffd54f" d="M51 66Q60 76 55 86H45Q42 76 51 66Z"/>`,
+  bookcase: `
+    <path ${O} fill="#a1887f" d="M14 6H86V94H14Z"/><path fill="#5d4037" d="M20 12H80V34H20ZM20 40H80V62H20ZM20 68H80V88H20Z"/>
+    <g ${O}><path fill="#ef5350" d="M24 16H33V34H24Z"/><path fill="#ffca28" d="M33 14H42V34H33Z"/><path fill="#42a5f5" d="M42 18H52V34H42Z"/>
+    <path fill="#66bb6a" d="M46 44H56V62H46Z"/><path fill="#ab47bc" d="M56 42H65V62H56Z"/><path fill="#ff7043" d="M65 45H75V62H65Z"/>
+    <path fill="#26c6da" d="M24 72H34V88H24Z"/><path fill="#ec407a" d="M34 70H43V88H34Z"/></g>`,
+  speaker: `
+    <rect ${O} fill="#455a64" x="24" y="6" width="52" height="88" rx="6"/>
+    <circle ${O} fill="#90a4ae" cx="50" cy="28" r="11"/><circle ${O} fill="#90a4ae" cx="50" cy="65" r="20"/>
+    <circle fill="#23384d" cx="50" cy="65" r="8"/><circle fill="#23384d" cx="50" cy="28" r="4"/>`,
+  console: `
+    <path ${O} fill="#7e57c2" d="M26 30H74Q90 30 93 56Q96 80 84 80Q76 80 68 66H32Q24 80 16 80Q4 80 7 56Q10 30 26 30Z"/>
+    <path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" d="M30 40V56M22 48H38"/>
+    <g ${O}><circle fill="#ffca28" cx="70" cy="42" r="5"/><circle fill="#ef5350" cx="78" cy="52" r="5"/></g>`,
+  vacuum: `
+    <path fill="none" stroke="#23384d" stroke-width="8" stroke-linecap="round" d="M44 60Q34 22 62 14Q80 12 82 34L86 82"/>
+    <path fill="none" stroke="#90a4ae" stroke-width="3" stroke-linecap="round" d="M44 60Q34 22 62 14Q80 12 82 34L86 82"/>
+    <path ${O} fill="#ef5350" d="M8 84V68Q10 52 30 52H42Q58 54 58 74V84Z"/><path ${O} fill="#b3e5fc" d="M24 60H42V72H24Z"/>
+    <circle ${O} fill="#455a64" cx="20" cy="85" r="8"/><circle ${O} fill="#455a64" cx="48" cy="85" r="8"/><path ${O} fill="#455a64" d="M70 82H98V92H70Z"/>`,
+  cupboard: `
+    <path ${O} fill="#ffcc80" d="M6 14H94V86H6Z"/><path ${O} fill="#ffe0b2" d="M14 22H46V78H14ZM54 22H86V78H54Z"/>
+    <path fill="none" stroke="#23384d" stroke-width="5" stroke-linecap="round" d="M39 44V56M61 44V56"/>`,
+  microwave: `
+    <rect ${O} fill="#cfd8dc" x="6" y="22" width="88" height="56" rx="5"/><rect ${O} fill="#37474f" x="14" y="31" width="50" height="38" rx="3"/>
+    <ellipse fill="#ffca28" cx="39" cy="60" rx="17" ry="4"/><path fill="#ff8a65" d="M29 57Q39 40 49 57Z"/>
+    <rect ${O} fill="#a5d6a7" x="71" y="31" width="16" height="9"/><g fill="#23384d"><circle cx="75" cy="50" r="2.5"/><circle cx="84" cy="50" r="2.5"/><circle cx="75" cy="60" r="2.5"/><circle cx="84" cy="60" r="2.5"/></g>`,
+  sink: `
+    <path ${O} fill="#ffe0b2" d="M8 46H92V94H8Z"/><path ${O} fill="none" d="M50 58V94"/><path ${O} fill="#b0bec5" d="M4 36H96V48H4Z"/>
+    <path ${O} fill="#eceff1" d="M20 40H80L74 58H26Z"/>
+    <path fill="none" stroke="#23384d" stroke-width="9" stroke-linecap="round" d="M62 36V18Q62 10 53 10Q44 10 44 20"/>
+    <path fill="none" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round" d="M62 36V18Q62 10 53 10Q44 10 44 20"/>
+    <path fill="none" stroke="#29b6f6" stroke-width="4" stroke-linecap="round" d="M44 28V44"/>`,
+  cooker: `
+    <path ${O} fill="#eceff1" d="M8 36H92V94H8Z"/><path ${O} fill="#455a64" d="M4 28H96V38H4Z"/>
+    <path ${O} fill="#ef5350" d="M24 12H56V28H24Z"/><path fill="none" stroke="#23384d" stroke-width="5" stroke-linecap="round" d="M56 16H70"/>
+    <g fill="#23384d"><circle cx="22" cy="46" r="3.5"/><circle cx="40" cy="46" r="3.5"/><circle cx="60" cy="46" r="3.5"/><circle cx="78" cy="46" r="3.5"/></g>
+    <rect ${O} fill="#ffb74d" x="20" y="56" width="60" height="30" rx="3"/><path fill="none" stroke="#fff" stroke-width="3" d="M26 71H74"/>`,
+  dishwasher: `
+    <path ${O} fill="#eceff1" d="M8 36H92V94H8Z"/><path ${O} fill="#b0bec5" d="M4 28H96V38H4Z"/>
+    <path ${O} fill="#455a64" d="M16 48H84V88H16Z"/>
+    <g ${O} fill="#fff"><circle cx="32" cy="66" r="11"/><circle cx="50" cy="66" r="11"/><circle cx="68" cy="66" r="11"/></g>
+    <path fill="none" stroke="#4fc3f7" stroke-width="4" stroke-linecap="round" d="M22 83H78"/>`,
+  kettle: `
+    <path fill="none" stroke="#23384d" stroke-width="7" stroke-linecap="round" d="M66 32Q92 34 84 70H74"/>
+    <path ${O} fill="#26a69a" d="M30 28H66L76 86H20Z"/><path ${O} fill="#26a69a" d="M29 38L10 30L23 58Z"/>
+    <path ${O} fill="#00796b" d="M32 20H64V28H32Z"/><circle ${O} fill="#ffca28" cx="48" cy="14" r="5"/><path ${O} fill="#455a64" d="M16 86H80V94H16Z"/>`,
+  toaster: `
+    <path ${O} fill="#d9964f" d="M24 44V18Q36 8 48 18V44ZM52 44V18Q64 8 76 18V44Z"/>
+    <path ${O} fill="#ef5350" d="M10 84V50Q10 40 20 40H80Q90 40 90 50V84Z"/><path ${O} fill="#455a64" d="M16 84H84V92H16Z"/>
+    <path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M26 58H58"/><circle ${O} fill="#ffca28" cx="74" cy="60" r="6"/>`,
+  bin: `
+    <path ${O} fill="#90a4ae" d="M20 28H80L72 94H28Z"/><path ${O} fill="#607d8b" d="M14 18H86V28H14Z"/><path ${O} fill="#607d8b" d="M40 10H60V18H40Z"/>
+    <path fill="none" stroke="#546e7a" stroke-width="4" stroke-linecap="round" d="M37 40L41 82M50 40V82M63 40L59 82"/>`,
+  mirror: `
+    <ellipse ${O} fill="#ffca28" cx="50" cy="50" rx="36" ry="45"/><ellipse ${O} fill="#b3e5fc" cx="50" cy="50" rx="27" ry="36"/>
+    <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M38 52L56 28M44 66L64 40"/>`,
+  washbasin: `
+    <path ${O} fill="#e3f2fd" d="M40 56H60L64 94H36Z"/><path ${O} fill="#fff" d="M8 34H92Q90 62 64 62H36Q10 62 8 34Z"/>
+    <path ${O} fill="#b0bec5" d="M46 34V16H66V24H54V34Z"/><path fill="none" stroke="#29b6f6" stroke-width="4" stroke-linecap="round" d="M62 28V40"/>`,
+  washingmachine: `
+    <rect ${O} fill="#eceff1" x="12" y="6" width="76" height="88" rx="4"/><path ${O} fill="#b0bec5" d="M12 6H88V24H12Z"/>
+    <rect fill="#fff" x="18" y="11" width="24" height="8"/><circle ${O} fill="#ffca28" cx="74" cy="15" r="4"/>
+    <circle ${O} fill="#90a4ae" cx="50" cy="58" r="27"/><circle ${O} fill="#e1f5fe" cx="50" cy="58" r="19"/>
+    <path fill="#29b6f6" d="M31.500 60Q40 54 50 60T68.500 60Q67 76 50 76Q33 76 31.500 60Z"/><path fill="#ec407a" d="M42 64L52 56L60 66L50 72Z"/>`,
+  towel: `
+    <path ${O} fill="#8d6e63" d="M8 12H92V20H8Z"/><path ${O} fill="#4db6ac" d="M22 14H78V84H22Z"/>
+    <path fill="#fff" d="M23.500 60H76.500V66H23.500ZM23.500 70H76.500V74H23.500Z"/><path fill="none" stroke="#23384d" stroke-width="3" stroke-linecap="round" d="M28 84V92M39 84V92M50 84V92M61 84V92M72 84V92"/>`,
+  hairdryer: `
+    <path ${O} fill="#ad1457" d="M54 52H72L66 92H50Z"/><path ${O} fill="#ec407a" d="M32 18H66Q90 20 90 38Q90 56 66 58H32Z"/>
+    <path ${O} fill="#455a64" d="M22 24H32V52H22Z"/><circle ${O} fill="#f8bbd0" cx="68" cy="38" r="10"/>
+    <path fill="none" stroke="#4fc3f7" stroke-width="4" stroke-linecap="round" d="M4 28H14M2 38H14M4 48H14"/>`,
+  duck: `
+    <path ${O} fill="#ffd54f" d="M12 52Q24 62 38 54Q30 44 32 32Q36 14 54 14Q72 14 74 32Q74 44 66 52Q88 56 86 72Q82 90 50 90Q14 90 12 52Z"/>
+    <path ${O} fill="#ff7043" d="M73 30L92 34L73 42Z"/><circle fill="#23384d" cx="60" cy="29" r="4"/><path ${O} fill="#ffb300" d="M34 66Q50 58 62 68Q52 80 36 76Z"/>`,
+  scarf: `
+    <path ${O} fill="#e53935" d="M58 40H76V88H58Z"/><path ${O} fill="#ef5350" d="M14 22Q50 44 86 22V42Q50 64 14 42Z"/>
+    <path fill="none" stroke="#fff" stroke-width="5" d="M34 32V50M52 35V54M59 62H75M59 74H75"/><path fill="none" stroke="#23384d" stroke-width="3" stroke-linecap="round" d="M61 88V95M67 88V95M73 88V95"/>`,
+  santahat: `
+    <path ${O} fill="#e53935" d="M16 70Q22 18 60 14Q82 14 88 50L74 42Q80 56 82 70Z"/><rect ${O} fill="#fff" x="8" y="66" width="82" height="20" rx="10"/><circle ${O} fill="#fff" cx="87" cy="52" r="10"/>`,
+  antlers: `
+    <path fill="none" stroke="#23384d" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M38 80Q34 56 20 44V22M22 48L6 38M32 62L38 36M62 80Q66 56 80 44V22M78 48L94 38M68 62L62 36"/>
+    <path fill="none" stroke="#a0693a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M38 80Q34 56 20 44V22M22 48L6 38M32 62L38 36M62 80Q66 56 80 44V22M78 48L94 38M68 62L62 36"/>
+    <path ${O} fill="#e53935" d="M14 90Q50 70 86 90V96Q50 80 14 96Z"/>`,
+  xmasjumper: `
+    <path ${O} fill="#c62828" d="M34 12Q50 22 66 12L86 24L96 72L82 76L76 46V88H24V46L18 76L4 72L14 24Z"/>
+    <path fill="none" stroke="#fff" stroke-width="4" d="M26 80H74M7 66L19 69M93 66L81 69"/>
+    <path fill="#43a047" stroke="#fff" stroke-width="2" d="M50 28L62 46H56L66 60H34L44 46H38Z"/><path fill="#8d6e63" d="M46 61H54V69H46Z"/><g fill="#ffd54f"><circle cx="50" cy="28" r="4"/><circle cx="46" cy="52" r="2.500"/><circle cx="55" cy="55" r="2.500"/></g>`,
+  elfcostume: `
+    <path ${O} fill="#e53935" d="M34 62H50V94H34ZM50 62H66V94H50Z"/><path stroke="#fff" stroke-width="4" d="M35.500 74H48.500M51.500 74H64.500M35.500 84H48.500M51.500 84H64.500"/>
+    <path ${O} fill="#43a047" d="M36 8Q50 18 64 8L82 18L92 50L78 54L70 34L76 68L66 62L58 70L50 62L42 70L34 62L24 68L30 34L22 54L8 50L18 18Z"/>
+    <path ${O} fill="#e53935" d="M32 8L42 26L50 16L58 26L68 8Q50 18 32 8Z"/><path ${O} fill="#5d4037" d="M28 44H72V52H28Z"/><rect ${O} fill="#ffca28" x="44" y="42" width="12" height="12"/>`,
+  elfshoes: `
+    <path ${O} fill="#43a047" d="M22 30H44V60Q58 62 60 76H14Q2 72 6 60Q8 54 14 56Q12 64 22 64Z"/><path ${O} fill="#66bb6a" d="M56 30H78V64Q88 64 86 56Q92 54 94 60Q98 72 86 76H50Q52 62 56 60Z"/>
+    <path ${O} fill="#e53935" d="M18 24H48V36H18ZM52 24H82V36H52Z"/><g ${O} fill="#ffca28"><circle cx="8" cy="53" r="5"/><circle cx="92" cy="53" r="5"/></g>`,
+  tree: `
+    <path ${O} fill="#8d6e63" d="M43 82H57V96H43Z"/><path ${O} fill="#43a047" d="M50 12L68 36H61L77 58H69L88 84H12L31 58H23L39 36H32Z"/>
+    <path fill="none" stroke="#ffd54f" stroke-width="3" d="M36 40Q50 50 64 38M28 63Q50 74 72 60"/><g fill="#ef5350"><circle cx="50" cy="34" r="4"/><circle cx="40" cy="56" r="4"/><circle cx="30" cy="77" r="4"/><circle cx="70" cy="78" r="4"/></g><g fill="#42a5f5"><circle cx="61" cy="54" r="4"/><circle cx="50" cy="78" r="4"/></g>
+    <path ${O} fill="#ffca28" d="M50 2L54 10L62 11L56 17L58 25L50 20L42 25L44 17L38 11L46 10Z"/>`,
 } satisfies Record<string, string>;
 
 /** Pokój w przekroju: ściana, podłoga, ewentualnie kafelki. */

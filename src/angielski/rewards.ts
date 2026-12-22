@@ -1,12 +1,22 @@
 /**
- * Nagrody za gwiazdki: pokój do urządzenia (meble z Unitu 3) i zwierzątko do
+ * Nagrody za gwiazdki: cztery pokoje do urządzenia (meble z Unitu 3 i sprzęty) i zwierzątko do
  * ubierania (ubrania z Unitu 2) i karmienia. Nagroda sama uczy słówek: każdy
  * przedmiot ma angielską nazwę, a zwierzątko opisuje zdanie z „have got".
  * Czyste funkcje — data przychodzi z zewnątrz.
  */
 
+export type RoomId = "bedroom" | "living" | "kitchen" | "bathroom";
+
+export const ROOMS: readonly { readonly id: RoomId; readonly en: string; readonly pl: string; readonly icon: string }[] = [
+  { id: "bedroom", en: "bedroom", pl: "sypialnia", icon: "🛏️" },
+  { id: "living", en: "living room", pl: "salon", icon: "🛋️" },
+  { id: "kitchen", en: "kitchen", pl: "kuchnia", icon: "🍳" },
+  { id: "bathroom", en: "bathroom", pl: "łazienka", icon: "🛁" },
+];
+
 export type RoomItem = {
   readonly id: string;
+  readonly room: RoomId;
   readonly en: string;
   readonly pl: string;
   readonly price: number;
@@ -18,19 +28,64 @@ export type RoomItem = {
   readonly w: number;
 };
 
+const inRoom =
+  (room: RoomId) =>
+  (id: string, en: string, pl: string, price: number, x: number, y: number, w: number): RoomItem => ({
+    id, room, en, pl, price, art: id, x, y, w,
+  });
+
+const bed = inRoom("bedroom");
+const liv = inRoom("living");
+const kit = inRoom("kitchen");
+const bat = inRoom("bathroom");
+
 /** Kolejność = kolejność rysowania (dywan pod spodem, poduszka na łóżku). */
 export const ROOM_ITEMS: readonly RoomItem[] = [
-  { id: "carpet", en: "carpet", pl: "dywan", price: 4, art: "carpet", x: 50, y: 86, w: 34 },
-  { id: "window", en: "window", pl: "okno", price: 4, art: "window", x: 74, y: 24, w: 20 },
-  { id: "poster", en: "poster", pl: "plakat", price: 3, art: "poster", x: 30, y: 22, w: 12 },
-  { id: "photo", en: "photo", pl: "zdjęcie", price: 2, art: "photo", x: 50, y: 24, w: 13 },
-  { id: "wardrobe", en: "wardrobe", pl: "szafa", price: 6, art: "wardrobe", x: 11, y: 50, w: 22 },
-  { id: "bed", en: "bed", pl: "łóżko", price: 8, art: "bed", x: 38, y: 66, w: 32 },
-  { id: "cushion", en: "cushion", pl: "poduszka", price: 2, art: "cushion", x: 30, y: 61, w: 9 },
-  { id: "desk", en: "desk", pl: "biurko", price: 5, art: "desk", x: 70, y: 64, w: 24 },
-  { id: "lamp", en: "lamp", pl: "lampa", price: 3, art: "lamp", x: 64, y: 49, w: 9 },
-  { id: "chair", en: "chair", pl: "krzesło", price: 3, art: "chair", x: 86, y: 69, w: 13 },
-  { id: "plant", en: "plant", pl: "roślina", price: 3, art: "plant", x: 94, y: 48, w: 10 },
+  bed("carpet", "carpet", "dywan", 4, 50, 86, 34),
+  bed("window", "window", "okno", 4, 74, 24, 20),
+  bed("poster", "poster", "plakat", 3, 30, 22, 12),
+  bed("photo", "photo", "zdjęcie", 2, 50, 24, 13),
+  bed("wardrobe", "wardrobe", "szafa", 6, 11, 50, 22),
+  bed("bed", "bed", "łóżko", 8, 38, 66, 32),
+  bed("cushion", "cushion", "poduszka", 2, 30, 61, 9),
+  bed("desk", "desk", "biurko", 5, 70, 64, 24),
+  bed("lamp", "lamp", "lampa", 3, 64, 49, 9),
+  bed("computer", "computer", "komputer", 18, 76, 49, 13),
+  bed("chair", "chair", "krzesło", 3, 86, 69, 13),
+  bed("plant", "plant", "roślina", 3, 94, 48, 10),
+
+  liv("clock", "clock", "zegar", 6, 50, 17, 13),
+  liv("fireplace", "fireplace", "kominek", 25, 50, 48, 25),
+  liv("bookcase", "bookcase", "regał na książki", 9, 12, 44, 23),
+  liv("tv", "TV", "telewizor", 15, 82, 48, 27),
+  liv("speaker", "speaker", "głośnik", 12, 95, 66, 10),
+  liv("lights", "lights", "lampki", 10, 82, 15, 24),
+  liv("tree", "Christmas tree", "choinka", 20, 31, 43, 25),
+  liv("sofa", "sofa", "kanapa", 12, 25, 74, 34),
+  liv("armchair", "armchair", "fotel", 9, 70, 75, 22),
+  liv("table", "table", "stół", 7, 53, 88, 18),
+  liv("console", "games console", "konsola do gier", 20, 53, 77, 11),
+  liv("vacuum", "vacuum cleaner", "odkurzacz", 14, 88, 85, 17),
+
+  kit("cupboard", "cupboard", "szafka", 7, 38, 20, 24),
+  kit("microwave", "microwave", "mikrofalówka", 12, 68, 22, 18),
+  kit("fridge", "fridge", "lodówka", 14, 12, 50, 30),
+  kit("sink", "sink", "zlew", 9, 35, 59, 21),
+  kit("cooker", "cooker", "kuchenka", 14, 55, 59, 21),
+  kit("dishwasher", "dishwasher", "zmywarka", 16, 75, 59, 21),
+  kit("kettle", "kettle", "czajnik", 7, 69, 44, 9),
+  kit("toaster", "toaster", "toster", 8, 81, 45, 9),
+  kit("bin", "bin", "kosz na śmieci", 5, 92, 64, 12),
+
+  bat("mirror", "mirror", "lustro", 6, 35, 24, 15),
+  bat("washbasin", "washbasin", "umywalka", 8, 35, 56, 20),
+  bat("shower", "shower", "prysznic", 14, 12, 47, 27),
+  bat("washingmachine", "washing machine", "pralka", 18, 89, 60, 21),
+  bat("towel", "towel", "ręcznik", 4, 72, 28, 14),
+  bat("toilet", "toilet", "toaleta", 8, 56, 60, 19),
+  bat("bath", "bath", "wanna", 12, 38, 83, 32),
+  bat("hairdryer", "hairdryer", "suszarka do włosów", 11, 53, 27, 11),
+  bat("duck", "rubber duck", "gumowa kaczuszka", 9, 74, 87, 13),
 ];
 
 export type PetKind = "cat" | "dog" | "rabbit" | "panda";
@@ -42,7 +97,7 @@ export const PETS: readonly { readonly kind: PetKind; readonly emoji: string; re
   { kind: "panda", emoji: "🐼", pl: "panda" },
 ];
 
-export type Slot = "head" | "body" | "feet";
+export type Slot = "head" | "body" | "legs" | "feet" | "back" | "neck";
 
 export type Clothes = {
   readonly id: string;
@@ -52,6 +107,8 @@ export type Clothes = {
   readonly price: number;
   readonly art: string;
   readonly slot: Slot;
+  /** Świąteczne ubranka mają w szafie osobną półkę. */
+  readonly xmas?: true;
 };
 
 export const CLOTHES: readonly Clothes[] = [
@@ -61,34 +118,62 @@ export const CLOTHES: readonly Clothes[] = [
   { id: "hoodie", en: "a hoodie", pl: "bluza z kapturem", price: 5, art: "hoodie", slot: "body" },
   { id: "jacket", en: "a jacket", pl: "kurtka", price: 6, art: "jacket", slot: "body" },
   { id: "dress", en: "a dress", pl: "sukienka", price: 6, art: "dress", slot: "body" },
+  { id: "shirt", en: "a shirt", pl: "koszula", price: 7, art: "shirt", slot: "body" },
+  { id: "tracksuit", en: "a tracksuit", pl: "dres", price: 11, art: "tracksuit", slot: "body" },
+  { id: "coat", en: "a coat", pl: "płaszcz", price: 12, art: "coat", slot: "body" },
+  { id: "skirt", en: "a skirt", pl: "spódnica", price: 7, art: "skirt", slot: "legs" },
+  { id: "jeans", en: "jeans", pl: "dżinsy", price: 8, art: "jeans", slot: "legs" },
+  { id: "trousers", en: "trousers", pl: "spodnie", price: 8, art: "trousers", slot: "legs" },
   { id: "boots", en: "boots", pl: "kozaki", price: 5, art: "boots", slot: "feet" },
   { id: "trainers", en: "trainers", pl: "trampki", price: 5, art: "trainers", slot: "feet" },
+  { id: "shoes", en: "shoes", pl: "buty", price: 7, art: "shoes", slot: "feet" },
+  { id: "headphones", en: "headphones", pl: "słuchawki", price: 14, art: "headphones", slot: "head" },
+  { id: "backpack", en: "a backpack", pl: "plecak", price: 13, art: "backpack", slot: "back" },
+  { id: "scarf", en: "a scarf", pl: "szalik", price: 8, art: "scarf", slot: "neck", xmas: true },
+  { id: "santahat", en: "a Santa hat", pl: "czapka Mikołaja", price: 12, art: "santahat", slot: "head", xmas: true },
+  { id: "antlers", en: "antlers", pl: "rogi renifera", price: 14, art: "antlers", slot: "head", xmas: true },
+  { id: "xmasjumper", en: "a Christmas jumper", pl: "sweter świąteczny", price: 16, art: "xmasjumper", slot: "body", xmas: true },
+  { id: "elfcostume", en: "an elf costume", pl: "strój elfa", price: 25, art: "elfcostume", slot: "body", xmas: true },
+  { id: "elfshoes", en: "elf shoes", pl: "buty elfa", price: 12, art: "elfshoes", slot: "feet", xmas: true },
 ];
 
 /** Awatar przy pseudonimie (w rankingu i w koncie). Pierwszy jest darmowy. */
-export type Avatar = { readonly id: string; readonly emoji: string; readonly en: string; readonly price: number };
+export type Avatar = { readonly id: string; readonly emoji: string; readonly en: string; readonly pl: string; readonly price: number };
 
 export const AVATARS: readonly Avatar[] = [
-  { id: "star", emoji: "⭐", en: "a star", price: 0 },
-  { id: "cat", emoji: "🐱", en: "a cat", price: 3 },
-  { id: "frog", emoji: "🐸", en: "a frog", price: 4 },
-  { id: "fox", emoji: "🦊", en: "a fox", price: 5 },
-  { id: "panda", emoji: "🐼", en: "a panda", price: 5 },
-  { id: "snowman", emoji: "⛄", en: "a snowman", price: 6 },
-  { id: "penguin", emoji: "🐧", en: "a penguin", price: 6 },
-  { id: "tiger", emoji: "🐯", en: "a tiger", price: 8 },
-  { id: "robot", emoji: "🤖", en: "a robot", price: 8 },
-  { id: "alien", emoji: "👽", en: "an alien", price: 8 },
-  { id: "unicorn", emoji: "🦄", en: "a unicorn", price: 10 },
-  { id: "santa", emoji: "🎅", en: "Santa Claus", price: 10 },
-  { id: "princess", emoji: "👸", en: "a princess", price: 12 },
-  { id: "dragon", emoji: "🐲", en: "a dragon", price: 12 },
-  { id: "wizard", emoji: "🧙", en: "a wizard", price: 14 },
-  { id: "superhero", emoji: "🦸", en: "a superhero", price: 15 },
-  { id: "astronaut", emoji: "🧑‍🚀", en: "an astronaut", price: 18 },
-  { id: "rainbow", emoji: "🌈", en: "a rainbow", price: 20 },
-  { id: "crown", emoji: "👑", en: "a crown", price: 25 },
-];
+  { id: "star", emoji: "⭐", en: "a star", pl: "gwiazda", price: 0 },
+  { id: "cat", emoji: "🐱", en: "a cat", pl: "kot", price: 3 },
+  { id: "frog", emoji: "🐸", en: "a frog", pl: "żaba", price: 4 },
+  { id: "fox", emoji: "🦊", en: "a fox", pl: "lis", price: 5 },
+  { id: "panda", emoji: "🐼", en: "a panda", pl: "panda", price: 5 },
+  { id: "snowman", emoji: "⛄", en: "a snowman", pl: "bałwan", price: 6 },
+  { id: "penguin", emoji: "🐧", en: "a penguin", pl: "pingwin", price: 6 },
+  { id: "tiger", emoji: "🐯", en: "a tiger", pl: "tygrys", price: 8 },
+  { id: "robot", emoji: "🤖", en: "a robot", pl: "robot", price: 8 },
+  { id: "alien", emoji: "👽", en: "an alien", pl: "kosmita", price: 8 },
+  { id: "unicorn", emoji: "🦄", en: "a unicorn", pl: "jednorożec", price: 10 },
+  { id: "santa", emoji: "🎅", en: "Santa Claus", pl: "Święty Mikołaj", price: 10 },
+  { id: "princess", emoji: "👸", en: "a princess", pl: "księżniczka", price: 12 },
+  { id: "dragon", emoji: "🐲", en: "a dragon", pl: "smok", price: 12 },
+  { id: "wizard", emoji: "🧙", en: "a wizard", pl: "czarodziej", price: 14 },
+  { id: "superhero", emoji: "🦸", en: "a superhero", pl: "superbohater", price: 15 },
+  { id: "astronaut", emoji: "🧑‍🚀", en: "an astronaut", pl: "astronauta", price: 18 },
+  { id: "rainbow", emoji: "🌈", en: "a rainbow", pl: "tęcza", price: 20 },
+  { id: "crown", emoji: "👑", en: "a crown", pl: "korona", price: 25 },
+  { id: "owl", emoji: "🦉", en: "an owl", pl: "sowa", price: 9 },
+  { id: "butterfly", emoji: "🦋", en: "a butterfly", pl: "motyl", price: 11 },
+  { id: "dolphin", emoji: "🐬", en: "a dolphin", pl: "delfin", price: 13 },
+  { id: "lion", emoji: "🦁", en: "a lion", pl: "lew", price: 16 },
+  { id: "ghost", emoji: "👻", en: "a ghost", pl: "duch", price: 20 },
+  { id: "mermaid", emoji: "🧜‍♀️", en: "a mermaid", pl: "syrenka", price: 28 },
+  { id: "vampire", emoji: "🧛", en: "a vampire", pl: "wampir", price: 28 },
+  { id: "fairy", emoji: "🧚", en: "a fairy", pl: "wróżka", price: 32 },
+  { id: "dinosaur", emoji: "🦖", en: "a dinosaur", pl: "dinozaur", price: 35 },
+  { id: "rocket", emoji: "🚀", en: "a rocket", pl: "rakieta", price: 40 },
+  { id: "diamond", emoji: "💎", en: "a diamond", pl: "diament", price: 50 },
+  { id: "planet", emoji: "🪐", en: "a planet", pl: "planeta", price: 60 },
+  { id: "trophy", emoji: "🏆", en: "a trophy", pl: "puchar", price: 80 },
+].sort((a, b) => a.price - b.price);
 
 export const avatarEmoji = (id: string): string => AVATARS.find((a) => a.id === id)?.emoji ?? "⭐";
 
@@ -97,7 +182,18 @@ export const FOOD_PRICE = 2;
 export const FOOD_HEARTS = 2;
 export const MAX_HEARTS = 5;
 
+/**
+ * Ulepszenia rzeczy w domu: zwykła → nowa ✨ → fajna 🌟. Przymiotniki są z Unitu 2,
+ * a w zdaniu stoją przed rzeczownikiem („a new bed"). Koszt: raz, potem dwa razy cena.
+ */
+export const UPGRADES: readonly { readonly en: string; readonly pl: string; readonly icon: string; readonly times: number }[] = [
+  { en: "new", pl: "nowy", icon: "✨", times: 1 },
+  { en: "cool", pl: "fajny", icon: "🌟", times: 2 },
+];
+
 export type RewardsState = {
+  /** Ile razy ulepszono rzecz (brak wpisu = ani razu). */
+  readonly levels: Readonly<Record<string, number>>;
   readonly room: readonly string[];
   readonly closet: readonly string[];
   readonly wearing: readonly string[];
@@ -115,6 +211,7 @@ export type RewardsState = {
 };
 
 export const EMPTY_REWARDS: RewardsState = {
+  levels: {},
   room: [],
   closet: [],
   wearing: [],
@@ -130,9 +227,23 @@ export const EMPTY_REWARDS: RewardsState = {
 const price = (list: readonly { readonly id: string; readonly price: number }[], ids: readonly string[]): number =>
   ids.reduce((sum, id) => sum + (list.find((x) => x.id === id)?.price ?? 0), 0);
 
+export const levelOf = (r: RewardsState, id: string): number => r.levels[id] ?? 0;
+
+const upgradesSpent = (r: RewardsState): number =>
+  ROOM_ITEMS.reduce(
+    (sum, i) => sum + UPGRADES.slice(0, levelOf(r, i.id)).reduce((s, u) => s + u.times * i.price, 0),
+    0,
+  );
+
+/** Następne ulepszenie rzeczy wraz z ceną; `null`, gdy jest już najlepsza. */
+export function nextUpgrade(r: RewardsState, item: RoomItem): { en: string; pl: string; icon: string; price: number } | null {
+  const u = UPGRADES[levelOf(r, item.id)];
+  return u === undefined ? null : { en: u.en, pl: u.pl, icon: u.icon, price: u.times * item.price };
+}
+
 /** Ile gwiazdek wydano łącznie. */
 export const spentOf = (r: RewardsState): number =>
-  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + r.foodSpent;
+  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + upgradesSpent(r) + r.foodSpent;
 
 /** Czy awatar jest dostępny: darmowy albo kupiony. */
 export const ownsAvatar = (r: RewardsState, id: string): boolean =>
@@ -174,6 +285,15 @@ export function buyRoom(r: RewardsState, earned: number, id: string, now: number
   return { ok: true, state: { ...r, room: [...r.room, id], at: now } };
 }
 
+export function upgradeRoom(r: RewardsState, earned: number, id: string, now: number): Buy {
+  const item = ROOM_ITEMS.find((x) => x.id === id);
+  if (item === undefined || !r.room.includes(id)) return { ok: false, why: "Najpierw to kup." };
+  const next = nextUpgrade(r, item);
+  if (next === null) return { ok: false, why: "Lepszego już nie ma! 🌟" };
+  if (balanceOf(earned, r) < next.price) return { ok: false, why: `Brakuje ${next.price - balanceOf(earned, r)} ⭐.` };
+  return { ok: true, state: { ...r, levels: { ...r.levels, [id]: levelOf(r, id) + 1 }, at: now } };
+}
+
 export function buyClothes(r: RewardsState, earned: number, id: string, now: number): Buy {
   const item = CLOTHES.find((x) => x.id === id);
   if (item === undefined) return { ok: false, why: "Nie ma takiego ubrania." };
@@ -183,12 +303,16 @@ export function buyClothes(r: RewardsState, earned: number, id: string, now: num
   return { ok: true, state: wear({ ...r, closet: [...r.closet, id] }, id, now) };
 }
 
+/** Dres i strój elfa mają już spodnie, więc zajmują dwa miejsca. */
+const slotsOf = (c: Clothes): readonly Slot[] => (c.id === "tracksuit" || c.id === "elfcostume" ? ["body", "legs"] : [c.slot]);
+
 /** Zakłada ubranie (zdejmując inne z tego samego miejsca) albo je zdejmuje. */
 export function wear(r: RewardsState, id: string, now: number): RewardsState {
   const item = CLOTHES.find((x) => x.id === id);
   if (item === undefined || !r.closet.includes(id)) return r;
   if (r.wearing.includes(id)) return { ...r, wearing: r.wearing.filter((w) => w !== id), at: now };
-  const others = r.wearing.filter((w) => CLOTHES.find((c) => c.id === w)?.slot !== item.slot);
+  const taken = slotsOf(item);
+  const others = r.wearing.filter((w) => !CLOTHES.some((c) => c.id === w && slotsOf(c).some((s) => taken.includes(s))));
   return { ...r, wearing: [...others, id], at: now };
 }
 
@@ -236,12 +360,23 @@ export function petSentence(r: RewardsState): string {
   return `My ${pet} has got ${list}.`;
 }
 
-/** Zdanie o pokoju — z „there is / there are". */
-export function roomSentence(r: RewardsState): string {
-  const items = ROOM_ITEMS.filter((x) => r.room.includes(x.id)).map((x) => (/^[aeiou]/.test(x.en) ? `an ${x.en}` : `a ${x.en}`));
-  if (items.length === 0) return "There isn't any furniture in my room.";
-  if (items.length === 1) return `There is ${items[0] ?? ""} in my room.`;
-  return `There is ${items.slice(0, -1).join(", ")} and ${items[items.length - 1] ?? ""} in my room.`;
+/** Zdanie o pokoju — z „there is / there isn't". */
+export function roomSentence(r: RewardsState, room: RoomId = "bedroom"): string {
+  const where = `in my ${ROOMS.find((x) => x.id === room)?.en ?? "room"}`;
+  // Lampki (liczba mnoga) na końcu, żeby po „There is" stała liczba pojedyncza.
+  const owned = ROOM_ITEMS.filter((x) => x.room === room && r.room.includes(x.id));
+  const items = [...owned.filter((x) => x.id !== "lights"), ...owned.filter((x) => x.id === "lights")].map((x) => withArticle(x, levelOf(r, x.id)));
+  if (items.length === 0) return `There isn't any furniture ${where}.`;
+  if (items.length === 1 && r.room.includes("lights") && room === "living") return `There are ${items[0] ?? ""} ${where}.`;
+  if (items.length === 1) return `There is ${items[0] ?? ""} ${where}.`;
+  return `There is ${items.slice(0, -1).join(", ")} and ${items[items.length - 1] ?? ""} ${where}.`;
+}
+
+/** „a bed", „an armchair", „a new armchair"; lampki to liczba mnoga — „some lights". */
+function withArticle(x: RoomItem, level: number): string {
+  const name = level > 0 ? `${UPGRADES[level - 1]?.en ?? ""} ${x.en}` : x.en;
+  if (x.id === "lights") return `some ${name}`;
+  return /^[aeiou]/.test(name) ? `an ${name}` : `a ${name}`;
 }
 
 /* ---------- Odczyt i scalanie ---------- */
@@ -261,8 +396,10 @@ function decodeBase(raw: object): RewardsState {
   const closet = ids(r["closet"], CLOTHES);
   const wearing = ids(r["wearing"], CLOTHES).filter((w) => closet.includes(w));
   const pet = PETS.find((p) => p.kind === r["pet"])?.kind ?? null;
+  const room = ids(r["room"], ROOM_ITEMS);
   return {
-    room: ids(r["room"], ROOM_ITEMS),
+    room,
+    levels: decodeLevels(r["levels"], room),
     closet,
     wearing,
     pet,
@@ -274,6 +411,24 @@ function decodeBase(raw: object): RewardsState {
     at: num(r["at"]),
   };
 }
+
+/** Poziomy tylko dla posiadanych rzeczy i nie wyższe, niż istnieją. */
+function decodeLevels(raw: unknown, room: readonly string[]): Record<string, number> {
+  if (typeof raw !== "object" || raw === null) return {};
+  const src = raw as Record<string, unknown>;
+  const out: Record<string, number> = {};
+  for (const id of room) {
+    const n = Math.min(UPGRADES.length, Math.floor(num(src[id])));
+    if (n > 0) out[id] = n;
+  }
+  return out;
+}
+
+const mergeLevels = (a: RewardsState, b: RewardsState): Record<string, number> => {
+  const out: Record<string, number> = { ...a.levels };
+  for (const [id, n] of Object.entries(b.levels)) out[id] = Math.max(out[id] ?? 0, n);
+  return out;
+};
 
 /** Wybrany awatar — tylko taki, który wolno mieć; inaczej darmowa gwiazdka. */
 const decodeChosen = (raw: unknown, base: RewardsState): RewardsState => {
@@ -290,6 +445,7 @@ export function mergeRewards(a: RewardsState, b: RewardsState): RewardsState {
   const closet = [...new Set([...a.closet, ...b.closet])];
   return {
     room: [...new Set([...a.room, ...b.room])],
+    levels: mergeLevels(a, b),
     closet,
     wearing: newer.wearing.filter((w) => closet.includes(w)),
     pet: newer.pet ?? a.pet ?? b.pet,

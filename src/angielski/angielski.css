@@ -1455,7 +1455,10 @@ button.stars-count {
 }
 
 .shop-item b {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .shop-item small {
@@ -1612,6 +1615,10 @@ button.stars-count {
   height: 90px;
 }
 
+.pet-feet {
+  margin-top: -8px;
+}
+
 .pet-feet .pic.small {
   width: 74px;
   height: 50px;
@@ -1680,6 +1687,205 @@ button.stars-count {
 
 .avatar-emoji.small {
   font-size: 1.5rem;
+}
+
+/* Dom: przełącznik pokojów i tła */
+.rooms-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rooms-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 2px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--ink);
+}
+
+.rooms-nav button[aria-pressed="true"] {
+  background: var(--sun);
+}
+
+.rooms-nav span {
+  font-size: 1.4rem;
+}
+
+.rooms-nav b {
+  font-size: 0.75rem;
+}
+
+.rooms-nav small {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.room-scene.living {
+  background: linear-gradient(180deg, #dcedc8 0 62%, #c69c6d 62% 100%);
+}
+
+.room-scene.kitchen {
+  background: linear-gradient(180deg, #fff9c4 0 66%, #cfd8dc 66% 100%);
+}
+
+.room-scene.bathroom {
+  background: linear-gradient(180deg, #d5f2fb 0 62%, #90b8c8 62% 100%);
+}
+
+.pet-back {
+  position: absolute;
+  top: 92px;
+  right: -28px;
+}
+
+.pet-back .pic.small {
+  width: 62px;
+  height: 62px;
+}
+
+.pet-neck {
+  position: absolute;
+  top: 74px;
+  z-index: 3;
+}
+
+.pet-neck .pic.small {
+  width: 66px;
+  height: 66px;
+}
+
+.room-item.level-1 .pic {
+  filter: saturate(1.35) drop-shadow(0 0 4px #fff);
+}
+
+.room-item.level-2 .pic {
+  filter: saturate(1.5) drop-shadow(0 0 3px #ffb300) drop-shadow(0 0 7px #ffd54f);
+}
+
+.room-spark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.shop-tip {
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  margin: 4px 0 8px;
+}
+
+.shop-item.have {
+  background: #f1fbf2;
+}
+
+.pet-legs {
+  margin-top: -10px;
+}
+
+.pet-legs .pic.small {
+  width: 78px;
+  height: 78px;
+}
+
+/* Quiz przed zakupem */
+.buy-quiz {
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  margin: auto;
+  border: 0;
+  border-radius: 24px;
+  padding: 16px;
+  color: var(--ink);
+  background: #fff;
+  text-align: center;
+}
+
+.buy-quiz::backdrop {
+  background: rgb(10 50 70 / 0.65);
+}
+
+.buy-quiz .pic {
+  width: 110px;
+  height: 110px;
+  margin: 0 auto;
+}
+
+.buy-quiz .pic.emoji {
+  display: block;
+  font-size: 84px;
+  line-height: 110px;
+}
+
+.quiz-pl {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 4px 0;
+}
+
+.quiz-ask,
+.quiz-note {
+  color: var(--muted);
+  font-weight: 700;
+  margin: 4px 0 12px;
+}
+
+.quiz-wrong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.quiz-wrong b {
+  color: var(--ok);
+}
+
+.quiz-options {
+  display: grid;
+  gap: 8px;
+}
+
+.quiz-options button {
+  background: var(--sky-soft);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 12px;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.quiz-hint {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.buy-quiz input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 3px solid var(--sky-dark);
+  border-radius: 14px;
+}
+
+.quiz-close {
+  margin-top: 10px;
+  padding: 10px 16px;
+  color: var(--muted);
+  font-weight: 700;
 }
 
 /* Ranking i konto */

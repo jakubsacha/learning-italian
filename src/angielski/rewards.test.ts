@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   AVATARS,
+  UPGRADES,
+  levelOf,
+  nextUpgrade,
+  upgradeRoom,
   CLOTHES,
   avatarEmoji,
   buyAvatar,
@@ -61,6 +65,43 @@ describe("sklepik", () => {
     expect(petSentence(r)).toBe("My cat hasn't got any clothes.");
   });
 
+  it("ulepszanie: new, potem cool, za cenę i dwie ceny; zdanie z przymiotnikiem", () => {
+    let r = { ...EMPTY_REWARDS, room: ["armchair"] };
+    expect(roomSentence(r, "living")).toContain("There is an armchair");
+    expect(upgradeRoom(EMPTY_REWARDS, 100, "bed", 1)).toEqual({ ok: false, why: "Najpierw to kup." });
+    expect(upgradeRoom(r, 17, "armchair", 1)).toEqual({ ok: false, why: "Brakuje 1 ⭐." });
+    for (const [spent, word] of [[18, "new"], [36, "cool"]] as const) {
+      const u = upgradeRoom(r, 100, "armchair", 1);
+      if (!u.ok) throw new Error(u.why);
+      r = { ...u.state, room: ["armchair"] };
+      expect(spentOf(r)).toBe(spent);
+      expect(roomSentence(r, "living")).toBe(`There is a ${word} armchair in my living room.`);
+    }
+    expect(upgradeRoom(r, 999, "armchair", 1).ok).toBe(false);
+    const item = ROOM_ITEMS.find((i) => i.id === "armchair");
+    expect(item && nextUpgrade(r, item)).toBeNull();
+  });
+
+  it("poziomy: odczyt odrzuca śmieci, scalanie bierze wyższy", () => {
+    const d = decodeRewards({ room: ["bed", "desk"], levels: { bed: 9, desk: "x", sofa: 1 } });
+    expect(d.levels).toEqual({ bed: UPGRADES.length });
+    const m = mergeRewards({ ...d, levels: { bed: 1, desk: 1 }, at: 9 }, d);
+    expect(levelOf(m, "bed")).toBe(2);
+    expect(levelOf(m, "desk")).toBe(1);
+  });
+
+  it("lampki to liczba mnoga", () => {
+    expect(roomSentence({ ...EMPTY_REWARDS, room: ["lights"] }, "living")).toBe("There are some lights in my living room.");
+    expect(roomSentence({ ...EMPTY_REWARDS, room: ["lights", "tv"] }, "living")).toBe("There is a TV and some lights in my living room.");
+  });
+
+  it("dres zajmuje też nogi: zdejmuje dżinsy, a dżinsy zdejmują dres", () => {
+    const r = { ...EMPTY_REWARDS, closet: ["tracksuit", "jeans", "cap"], wearing: ["jeans", "cap"] };
+    const t = wear(r, "tracksuit", 1);
+    expect([...t.wearing].sort()).toEqual(["cap", "tracksuit"]);
+    expect([...wear(t, "jeans", 2).wearing].sort()).toEqual(["cap", "jeans"]);
+  });
+
   it("karmienie dodaje serduszka, które spadają o jedno dziennie", () => {
     const cat = choosePet(EMPTY_REWARDS, "dog", 1);
     expect(feed(EMPTY_REWARDS, 10, "2026-12-20", 1)).toEqual({ ok: false, why: "Najpierw wybierz zwierzątko." });
@@ -80,9 +121,11 @@ describe("sklepik", () => {
   });
 
   it("zdanie o pokoju z there is", () => {
-    expect(roomSentence(EMPTY_REWARDS)).toBe("There isn't any furniture in my room.");
-    expect(roomSentence({ ...EMPTY_REWARDS, room: ["bed"] })).toBe("There is a bed in my room.");
-    expect(roomSentence({ ...EMPTY_REWARDS, room: ["bed", "desk"] })).toBe("There is a bed and a desk in my room.");
+    expect(roomSentence(EMPTY_REWARDS)).toBe("There isn't any furniture in my bedroom.");
+    expect(roomSentence({ ...EMPTY_REWARDS, room: ["bed"] })).toBe("There is a bed in my bedroom.");
+    expect(roomSentence({ ...EMPTY_REWARDS, room: ["bed", "desk"] })).toBe("There is a bed and a desk in my bedroom.");
+    expect(roomSentence({ ...EMPTY_REWARDS, room: ["bed", "fridge", "kettle"] }, "kitchen")).toBe("There is a fridge and a kettle in my kitchen.");
+    expect(roomSentence({ ...EMPTY_REWARDS, room: ["armchair"] }, "living")).toBe("There is an armchair in my living room.");
   });
 
   it("odczyt odrzuca śmieci, scalanie niczego nie zabiera", () => {

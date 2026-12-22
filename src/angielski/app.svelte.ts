@@ -28,6 +28,7 @@ import {
   buyAvatar,
   buyClothes,
   buyRoom,
+  upgradeRoom,
   choosePet,
   dayKey,
   feed,
@@ -110,12 +111,21 @@ export class English {
   }
 
   /** Kupno mebla do pokoju; zwraca powód odmowy albo `null`, gdy się udało. */
+  /** Czego brakuje do zakupu — sprawdzane przed quizem; `null`, gdy starczy. */
+  shortFor(price: number): string | null {
+    return this.balance < price ? `Brakuje ${price - this.balance} ⭐.` : null;
+  }
+
   buyRoom(id: string): string | null {
     return this.#setRewards(buyRoom(this.rewards, this.stars, id, this.#now().getTime()));
   }
 
   buyClothes(id: string): string | null {
     return this.#setRewards(buyClothes(this.rewards, this.stars, id, this.#now().getTime()));
+  }
+
+  upgradeRoom(id: string): string | null {
+    return this.#setRewards(upgradeRoom(this.rewards, this.stars, id, this.#now().getTime()));
   }
 
   /** Kupno albo wybór awatara. */

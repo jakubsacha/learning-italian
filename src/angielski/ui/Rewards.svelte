@@ -1,4 +1,4 @@
-<!-- Nagrody za gwiazdki: pokój do urządzenia i zwierzątko do ubierania i karmienia. -->
+<!-- Nagrody za gwiazdki: dom do urządzenia, zwierzątko do ubierania i karmienia, awatary. -->
 <script lang="ts">
   import type { English } from "../app.svelte.js";
   import Room from "./Room.svelte";
@@ -12,11 +12,11 @@
 </script>
 
 <p class="rewards-intro">
-  Masz <b data-test="balance">⭐ {app.balance}</b> do wydania. Gwiazdki zdobywasz w nauce — w rankingu liczą się wszystkie, także wydane.
+  Masz <b data-test="balance">⭐ {app.balance}</b> do wydania. Żeby coś kupić, trzeba wiedzieć, jak to jest po angielsku! W rankingu liczą się też wydane gwiazdki.
 </p>
 
 <div class="dir three" role="group" aria-label="Nagrody">
-  <button aria-pressed={part === "room"} data-test="rewards-room" onclick={() => (part = "room")}>🏠 Pokój</button>
+  <button aria-pressed={part === "room"} data-test="rewards-room" onclick={() => (part = "room")}>🏠 Dom</button>
   <button aria-pressed={part === "pet"} data-test="rewards-pet" onclick={() => (part = "pet")}>🐾 Zwierzątko</button>
   <button aria-pressed={part === "avatar"} data-test="rewards-avatar" onclick={() => (part = "avatar")}>😎 Awatar</button>
 </div>

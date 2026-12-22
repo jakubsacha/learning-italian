@@ -31,6 +31,20 @@ async function fresh(page: Page, stars = 0): Promise<void> {
   await page.reload({ waitUntil: "networkidle" });
 }
 
+/** Dobra odpowiedź w quizie przed zakupem: wybór albo wpisanie. */
+async function solve(page: Page, en: string): Promise<void> {
+  const quiz = page.getByTestId("quiz");
+  await expect(quiz).toBeVisible();
+  const input = quiz.getByTestId("quiz-input");
+  if ((await input.count()) > 0) {
+    await input.fill(en);
+    await quiz.getByTestId("quiz-check").click();
+  } else {
+    await quiz.getByRole("button", { name: en, exact: true }).click();
+  }
+  await expect(quiz).toHaveCount(0);
+}
+
 test.beforeEach(async ({ page }) => {
   await stubSpeech(page);
 });
@@ -59,13 +73,14 @@ test("pokój: meble za gwiazdki, stają w pokoju, nazwa po angielsku; bez gwiazd
   const p = page.getByTestId("panel-rewards");
   await expect(p.getByTestId("room")).toHaveAttribute("data-items", "0");
   await p.locator("[data-buy=bed]").click();
+  await solve(page, "bed");
   await expect(p.getByTestId("room")).toHaveAttribute("data-items", "1");
   await expect(p.locator('[data-item="bed"]')).toBeVisible();
   await expect(page.getByTestId("stars")).toHaveText("⭐ 2");
-  await expect(p.getByTestId("room-sentence")).toContainText("There is a bed in my room.");
+  await expect(p.getByTestId("room-sentence")).toContainText("There is a bed in my bedroom.");
   await p.locator("[data-buy=wardrobe]").click();
   await expect(p.getByTestId("shop-note")).toHaveText("Brakuje 4 ⭐.");
-  await expect(p.locator("[data-buy=bed]")).toBeDisabled();
+  await expect(p.locator("[data-buy=bed]")).toContainText("⬆️ ⭐ 8");
   // kupione zostaje po przeładowaniu
   await page.reload({ waitUntil: "networkidle" });
   await page.locator('[data-view="rewards"]').click();
@@ -81,7 +96,9 @@ test("zwierzątko: wybór, ubrania z Unitu 2, zdanie z have got i karmienie", as
   await p.locator("[data-pet=dog]").click();
   await expect(p.getByTestId("pet-sentence")).toContainText("My dog hasn't got any clothes.");
   await p.locator("[data-clothes=cap]").click();
+  await solve(page, "cap");
   await p.locator("[data-clothes=boots]").click();
+  await solve(page, "boots");
   await expect(p.getByTestId("pet-sentence")).toContainText("My dog has got a cap and boots.");
   await expect(page.getByTestId("stars")).toHaveText("⭐ 11");
   // zdjęcie czapki
@@ -110,6 +127,7 @@ test("konto: rejestracja zapisuje postęp w chmurze; po wyczyszczeniu przegląda
   await fresh(page, 15);
   await page.locator('[data-view="rewards"]').click();
   await page.locator("[data-buy=bed]").click();
+  await solve(page, "bed");
 
   await page.locator('[data-view="account"]').click();
   const a = page.getByTestId("panel-account");
@@ -239,11 +257,15 @@ test("na telefonie nic nie wystaje poza ekran w sklepiku, rankingu i koncie", as
   await page.setViewportSize({ width: 320, height: 640 });
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   await page.locator('[data-view="rewards"]').click();
-  for (const id of ["bed", "desk", "wardrobe", "window", "plant"]) await page.locator(`[data-buy=${id}]`).click();
+  for (const id of ["bed", "desk", "wardrobe", "window", "plant"]) {
+    await page.locator(`[data-buy=${id}]`).click();
+    await solve(page, id);
+  }
   expect(await overflow(), "pokój").toBe(false);
   await page.getByTestId("rewards-pet").click();
   await page.locator("[data-pet=cat]").click();
   await page.locator("[data-clothes=dress]").click();
+  await solve(page, "dress");
   expect(await overflow(), "zwierzątko").toBe(false);
   for (const v of ["ranking", "account", "learn"]) {
     await page.locator(`[data-view=${v}]`).click();
@@ -262,6 +284,7 @@ test("awatary: kupno za gwiazdki, wybór kupionego za darmo, awatar przy pseudon
   await p.locator("[data-avatar=crown]").click();
   await expect(p.getByTestId("shop-note")).toHaveText("Brakuje 5 ⭐.");
   await p.locator("[data-avatar=fox]").click();
+  await solve(page, "fox");
   await expect(p.getByTestId("avatar-now")).toContainText("🦊");
   await expect(page.getByTestId("stars")).toHaveText("⭐ 15");
   await p.locator("[data-avatar=star]").click();
@@ -277,4 +300,70 @@ test("awatary: kupno za gwiazdki, wybór kupionego za darmo, awatar przy pseudon
   await page.getByTestId("rank-all").click();
   await expect(page.getByTestId("ranking").locator("li.me [data-test=row-avatar]")).toHaveText("🦊");
   expect(await page.evaluate(() => window.__EN_DB?.scores["id-ola"]?.avatar)).toBe("fox");
+});
+
+test("quiz przed zakupem: błąd nic nie kosztuje, potem trzeba wpisać; droższe od razu z wpisywaniem", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page, 40);
+  await page.locator('[data-view="rewards"]').click();
+  const p = page.getByTestId("panel-rewards");
+  const quiz = page.getByTestId("quiz");
+  await expect(p.locator("[data-buy=bed]")).toContainText("???");
+  await p.locator("[data-buy=bed]").click();
+  await expect(quiz.getByTestId("quiz-option")).toHaveCount(4);
+  await quiz.getByTestId("quiz-option").filter({ hasNotText: /^bed$/ }).first().click();
+  await expect(quiz.getByTestId("quiz-wrong")).toContainText("bed");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 40");
+  // zamknięcie i ponowne otwarcie nie przywraca łatwiejszej wersji
+  await quiz.getByTestId("quiz-close").click();
+  await expect(quiz).toHaveCount(0);
+  await p.locator("[data-buy=bed]").click();
+  await expect(quiz.getByTestId("quiz-option")).toHaveCount(0);
+  await solve(page, "Bed");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 32");
+  await expect(p.locator("[data-buy=bed]")).toContainText("bed");
+
+  await p.locator("[data-room=bathroom]").click();
+  await expect(p.getByTestId("room")).toHaveAttribute("data-items", "0");
+  await p.locator("[data-buy=washingmachine]").click();
+  await expect(quiz.getByTestId("quiz-hint")).toContainText("w _");
+  await quiz.getByTestId("quiz-input").fill("washing mashine");
+  await quiz.getByTestId("quiz-check").click();
+  await expect(quiz.getByTestId("quiz-wrong")).toContainText("washing machine");
+  await quiz.getByTestId("quiz-again").click();
+  await solve(page, "washing machine");
+  await expect(p.getByTestId("room-sentence")).toContainText("There is a washing machine in my bathroom.");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 14");
+  // Escape zamyka i można otworzyć ponownie
+  await p.locator("[data-buy=towel]").click();
+  await page.keyboard.press("Escape");
+  await expect(quiz).toHaveCount(0);
+  await p.locator("[data-buy=towel]").click();
+  await expect(quiz).toBeVisible();
+});
+
+test("ulepszanie: new, potem cool — quiz z kolejnością przymiotnika; świąteczne ubranka", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page, 60);
+  await page.locator('[data-view="rewards"]').click();
+  const p = page.getByTestId("panel-rewards");
+  const bed = p.locator("[data-buy=bed]");
+  await bed.click();
+  await solve(page, "bed");
+  await bed.click();
+  await expect(page.getByTestId("quiz").getByRole("button", { name: "bed new", exact: true })).toBeVisible();
+  await solve(page, "new bed");
+  await expect(p.locator("[data-item=bed]")).toHaveAttribute("data-level", "1");
+  await expect(p.getByTestId("room-sentence")).toContainText("There is a new bed in my bedroom.");
+  await bed.click();
+  await solve(page, "cool bed");
+  await expect(bed).toBeDisabled();
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 28");
+  await p.getByTestId("rewards-pet").click();
+  await p.locator("[data-pet=cat]").click();
+  await p.getByTestId("closet-xmas").locator("[data-clothes=santahat]").click();
+  await solve(page, "Santa hat");
+  await expect(p.getByTestId("pet-sentence")).toContainText("My cat has got a Santa hat.");
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 16");
 });
