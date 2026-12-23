@@ -45,9 +45,11 @@
   <span class="room-wall"></span><span class="room-floor"></span>
   {#each owned as i (i.id)}
     {@const level = levelOf(rewards, i.id)}
-    {@const name = itemName(rewards, i)}
+    {@const broken = rewards.broken.includes(i.id)}
+    {@const name = broken ? `broken ${i.en}` : itemName(rewards, i)}
     <button
       class="room-item level-{level}"
+      class:broken
       data-level={level}
       style="left:{i.x}%;top:{i.y}%;width:{i.w}%"
       data-item={i.id}
@@ -55,7 +57,7 @@
       aria-label={name}
     >
       <Picture art={{ draw: i.art }} size="small" />
-      {#if level > 0}<span class="room-spark" aria-hidden="true">{UPGRADES[level - 1]?.icon}</span>{/if}
+      {#if broken}<span class="room-spark" aria-hidden="true">🔧</span>{:else if level > 0}<span class="room-spark" aria-hidden="true">{UPGRADES[level - 1]?.icon}</span>{/if}
       {#if label === i.id}<span class="room-label">{name}</span>{/if}
     </button>
   {/each}

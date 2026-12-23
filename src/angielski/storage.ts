@@ -5,6 +5,7 @@ import { CARDS, SECTIONS, UNITS, type SectionId, type Unit } from "./words.js";
 import { EMPTY_PROGRESS, EXERCISES, type ExId, type HaveProgress } from "./have.js";
 import { decodeMemory, type Memory } from "./memory.js";
 import { decodeDaily, type Daily } from "./daily.js";
+import { decodePace, type Pace } from "./pace.js";
 import { decodeRewards, type RewardsState } from "./rewards.js";
 
 export const KEYS = {
@@ -19,6 +20,7 @@ export const KEYS = {
   memory: "angielski.memory",
   daily: "angielski.daily",
   garden: "angielski.garden",
+  pace: "angielski.pace",
 } as const;
 
 /** Bez zapisu startujemy od najnowszego unitu — tego, który właśnie jest w szkole. */
@@ -86,6 +88,7 @@ export function readHave(store: KeyValueStore): HaveProgress {
 export const readRewards = (store: KeyValueStore): RewardsState => decodeRewards(store.read(KEYS.rewards));
 
 export const readMemory = (store: KeyValueStore): Memory => decodeMemory(store.read(KEYS.memory));
+export const readPace = (store: KeyValueStore): Pace => decodePace(store.read(KEYS.pace));
 export const readDaily = (store: KeyValueStore): Daily => decodeDaily(store.read(KEYS.daily));
 
 /** Numer ostatniego podlania, za które gwiazdka już jest — żeby żadne nie liczyło się dwa razy. */

@@ -52,7 +52,7 @@
   const group = $derived(GROUPS.find((g) => g.units.includes(app.unit)) ?? (GROUPS[0] as Group));
 
   $effect(() => {
-    const t = setInterval(() => (app.tick += 1), 60_000);
+    const t = setInterval(() => ((app.tick += 1), app.age()), 60_000);
     return () => clearInterval(t);
   });
 
@@ -165,7 +165,7 @@
 </script>
 
 <!-- Powrót do karty: może ktoś w międzyczasie podlał kwiatek. -->
-<svelte:document onvisibilitychange={() => { if (!document.hidden) void sync.collect(); }} />
+<svelte:document onvisibilitychange={() => { if (document.hidden) return; app.age(); void sync.collect(); }} />
 
 <div class="en-wrap">
   <div role="status">{#if app.cheer !== ""}<p class="cheer" data-test="cheer">{app.cheer}</p>{/if}</div>
@@ -191,7 +191,7 @@
   {:else if view === "review"}
     <section class="en-panel" data-test="panel-review"><Review {app} onclose={() => (view = "learn")} /></section>
   {:else}
-  <Today {app} ongo={setUnit} onreview={() => (view = "review")} onpet={() => ((part = "pet"), (view = "rewards"))} />
+  <Today {app} ongo={setUnit} onreview={() => (view = "review")} onpet={() => ((part = "pet"), (view = "rewards"))} onrepair={() => ((part = "room"), (view = "rewards"))} />
   <div class="units" role="group" aria-label="Dział">
     {#each GROUPS as g (g.id)}
       {#if g.units.length === 1}

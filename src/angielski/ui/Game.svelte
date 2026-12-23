@@ -107,7 +107,7 @@
     {/each}
   </div>
   {#if picked === current && gain !== 1}
-    <p class="gain" data-test="gain">{gain === 2 ? "🔁 Przypomniane! +2 ⭐" : "To już świetnie znasz! Gwiazdki czekają w trudniejszych słówkach."}</p>
+    <p class="gain" data-test="gain">{gain === 2 ? "🔁 Przypomniane! +2 ⭐" : app.everyNth() > 1 ? "🐢 Dobrze! Dziś gwiazdki przybywają już wolniej." : "To już świetnie znasz! Gwiazdki czekają w trudniejszych słówkach."}</p>
   {/if}
   {#if picked !== null && picked !== current}
     <button class="big-btn show" data-test="game-next" onclick={next}>Dalej ➜</button>

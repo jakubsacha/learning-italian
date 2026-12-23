@@ -56,7 +56,7 @@
     if (current === undefined) return;
     app.setKnown(current, true);
     if (tooFast(shownAt, performance.now())) note = "⚡ Za szybko! Najpierw przypomnij sobie słówko, wtedy będzie gwiazdka.";
-    else note = app.answer(current, true, { self: true }) > 0 ? "" : "To słówko już dziś umiesz. Gwiazdka będzie przy powtórce.";
+    else note = app.answer(current, true, { self: true }) > 0 ? "" : app.everyNth() > 1 ? "🐢 Dobrze! Dziś gwiazdki przybywają już wolniej." : "To słówko już dziś umiesz. Gwiazdka będzie przy powtórce.";
     shownAt = performance.now();
     queue = queue.slice(1);
     flipped = false;

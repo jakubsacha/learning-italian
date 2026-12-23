@@ -637,3 +637,62 @@ test("ogród i garaż: rzeczy do kupienia, bez malowania ogrodu, mieści się na
   await expect(p.getByTestId("paint")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
+
+test("zepsute rzeczy: widać je na ekranie nauki i w pokoju; naprawa po quizie", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page, 60);
+  await page.evaluate(() => {
+    const day = Math.floor(Date.now() / 86_400_000);
+    const room = ["bed", "desk", "wardrobe", "chair"];
+    localStorage.setItem("angielski.rewards", JSON.stringify({ room, levels: { bed: 1 }, broken: ["bed"], wearDay: day + 1, at: 1 }));
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.getByTestId("to-repair")).toHaveText("🔧 Do naprawy: 1");
+  const before = Number(((await page.getByTestId("stars").textContent()) ?? "").replace(/\D/g, ""));
+  await page.getByTestId("to-repair").click();
+  const p = page.getByTestId("panel-rewards");
+  await expect(p.getByTestId("room-sentence")).toContainText("The bed is broken.");
+  await expect(p.locator("[data-item=bed]")).toHaveClass(/broken/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  await p.locator("[data-repair=bed]").click();
+  await solve(page, "bed");
+  await expect(p.getByTestId("repairs")).toHaveCount(0);
+  await expect(p.getByTestId("room-sentence")).toContainText("a new bed");
+  await expect(p.getByTestId("room-sentence")).not.toContainText("broken");
+  await expect(page.getByTestId("stars")).toHaveText(`⭐ ${before - 1}`);
+});
+
+test("rano część rzeczy jest zepsuta, a pierwszy dzień z nową wersją jest wolny", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page, 60);
+  const room = ["bed", "desk", "wardrobe", "chair"];
+  await page.evaluate((r) => localStorage.setItem("angielski.rewards", JSON.stringify({ room: r, at: 1 })), room);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByTestId("to-repair")).toHaveCount(0);
+  await page.evaluate(() => {
+    const r = JSON.parse(localStorage.getItem("angielski.rewards") ?? "{}");
+    localStorage.setItem("angielski.rewards", JSON.stringify({ ...r, wearDay: r.wearDay - 1 }));
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByTestId("to-repair")).toHaveText("🔧 Do naprawy: 1");
+});
+
+test("tempo: po 30 gwiazdkach jednego dnia przybywają za co drugą odpowiedź", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page);
+  await page.evaluate(() => {
+    const d = new Date();
+    const key = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+    localStorage.setItem("angielski.pace", JSON.stringify({ d: key, n: 29 }));
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByTestId("slow")).toHaveCount(0);
+  for (const stars of [1, 1, 2]) {
+    await page.waitForTimeout(2600);
+    await page.keyboard.press("Space");
+    await page.keyboard.press("2");
+    await expect(page.getByTestId("stars")).toHaveText(`⭐ ${stars}`);
+  }
+  await expect(page.getByTestId("slow")).toContainText("co drugą");
+});

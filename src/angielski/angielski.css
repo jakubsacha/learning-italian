@@ -2561,3 +2561,55 @@ button.stars-count {
   color: var(--muted);
   margin: 6px 0 0;
 }
+
+/* Zepsute rzeczy i naprawy */
+.room-item.broken .pic {
+  filter: grayscale(1) opacity(0.7);
+  transform: rotate(-9deg);
+}
+
+.today-actions .to-repair {
+  background: #fff0c2;
+}
+
+.today .slow {
+  color: var(--muted);
+}
+
+.repairs {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 0 var(--sky-dark);
+}
+
+.repairs p {
+  margin: 4px 0 8px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.repairs div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.repairs button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 12px;
+  background: #fff0c2;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.repairs .pic.small {
+  width: 34px;
+  height: 34px;
+}

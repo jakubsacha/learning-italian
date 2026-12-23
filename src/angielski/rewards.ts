@@ -296,6 +296,10 @@ export type RewardsState = {
   /** Kupione kwiatki i ten, który stoi w domu (stokrotka jest zawsze). */
   readonly flowers: readonly string[];
   readonly flower: string;
+  /** Zepsute rzeczy i numer dnia, do którego dom jest już „postarzony". */
+  readonly broken: readonly string[];
+  readonly wearDay: number;
+  readonly repairSpent: number;
   /** Kiedy ostatnio coś zmieniono (ms) — przy scalaniu wygrywa nowszy strój i zwierzątko. */
   readonly at: number;
 };
@@ -317,6 +321,9 @@ export const EMPTY_REWARDS: RewardsState = {
   avatar: "star",
   flowers: [],
   flower: "daisy",
+  broken: [],
+  wearDay: 0,
+  repairSpent: 0,
   at: 0,
 };
 
@@ -339,7 +346,7 @@ export function nextUpgrade(r: RewardsState, item: RoomItem): { en: string; pl: 
 
 /** Ile gwiazdek wydano łącznie. */
 export const spentOf = (r: RewardsState): number =>
-  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + price(COLOURS, r.colours) + price(FLOWERS, r.flowers) + upgradesSpent(r) + r.foodSpent;
+  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + price(COLOURS, r.colours) + price(FLOWERS, r.flowers) + upgradesSpent(r) + r.foodSpent + r.repairSpent;
 
 /** Czy awatar jest dostępny: darmowy albo kupiony. */
 export const ownsAvatar = (r: RewardsState, id: string): boolean =>
@@ -385,10 +392,67 @@ export function buyRoom(r: RewardsState, earned: number, id: string, now: number
 export function upgradeRoom(r: RewardsState, earned: number, id: string, now: number): Buy {
   const item = ROOM_ITEMS.find((x) => x.id === id);
   if (item === undefined || !r.room.includes(id)) return { ok: false, why: "Najpierw to kup." };
+  if (r.broken.includes(id)) return { ok: false, why: "Najpierw to napraw. 🔧" };
   const next = nextUpgrade(r, item);
   if (next === null) return { ok: false, why: "Lepszego już nie ma! 🌟" };
   if (balanceOf(earned, r) < next.price) return { ok: false, why: `Brakuje ${next.price - balanceOf(earned, r)} ⭐.` };
   return { ok: true, state: { ...r, levels: { ...r.levels, [id]: levelOf(r, id) + 1 }, at: now } };
+}
+
+/* ---------- Zużywanie się rzeczy ---------- */
+
+/** Te się nie psują: o dywanie czy bałwanie nie mówi się „broken". */
+const LASTING: readonly string[] = ["carpet", "poster", "cushion", "plant", "towel", "duck", "tree", "snowman", "football"];
+const breakable = (r: RewardsState): string[] => r.room.filter((id) => !LASTING.includes(id));
+
+/** Ile rzeczy psuje się dziennie: około 8%, od 1 do 5; przy dwóch rzeczach jeszcze nic. */
+export const wearPerDay = (n: number): number => (n < 3 ? 0 : Math.min(5, Math.ceil(n * 0.08)));
+
+/** Zepsutych naraz jest najwyżej jedna trzecia i nie więcej niż 10, więc po feriach dom nie jest ruiną. */
+export const maxBroken = (n: number): number => Math.min(10, Math.floor(n / 3));
+
+export const repairPrice = (item: RoomItem): number => Math.ceil(item.price / 10);
+
+/** Kolejność psucia się danego dnia: losowa, ale na każdym urządzeniu taka sama. */
+function luck(day: number, id: string): number {
+  let h = 2166136261 ^ day;
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+
+/**
+ * Dolicza zużycie za dni od `wearDay` do dziś. Pierwszy dzień jest wolny. Nie zmienia
+ * `at`, żeby samo otwarcie starego urządzenia nie cofnęło napraw z innego.
+ */
+export function ageHome(r: RewardsState, today: number): RewardsState {
+  if (r.room.length === 0 || today <= r.wearDay) return r;
+  if (r.wearDay === 0) return { ...r, wearDay: today };
+  const all = breakable(r);
+  const broken = [...r.broken];
+  for (let day = Math.max(r.wearDay + 1, today - 10); day <= today; day++) {
+    const room = Math.min(wearPerDay(all.length), maxBroken(all.length) - broken.length);
+    if (room <= 0) break;
+    const next = all.filter((id) => !broken.includes(id)).sort((a, b) => luck(day, a) - luck(day, b));
+    broken.push(...next.slice(0, room));
+  }
+  return { ...r, broken, wearDay: today };
+}
+
+export function repair(r: RewardsState, earned: number, id: string, now: number): Buy {
+  const item = ROOM_ITEMS.find((x) => x.id === id);
+  if (item === undefined || !r.broken.includes(id)) return { ok: false, why: "To nie jest zepsute." };
+  const cost = repairPrice(item);
+  if (balanceOf(earned, r) < cost) return { ok: false, why: `Brakuje ${cost - balanceOf(earned, r)} ⭐.` };
+  return { ok: true, state: { ...r, broken: r.broken.filter((x) => x !== id), repairSpent: r.repairSpent + cost, at: now } };
+}
+
+/** „The sofa is broken." / „The TV and the sofa are broken." Puste, gdy wszystko działa. */
+export function brokenSentence(r: RewardsState, room: RoomId): string {
+  const items = ROOM_ITEMS.filter((x) => x.room === room && r.broken.includes(x.id));
+  if (items.length === 0) return "";
+  const names = listed(items.map((x) => `the ${x.en}`));
+  return `T${names.slice(1)} ${items.length > 1 || items[0]?.id === "lights" ? "are" : "is"} broken.`;
 }
 
 export function buyClothes(r: RewardsState, earned: number, id: string, now: number): Buy {
@@ -602,6 +666,9 @@ function decodeBase(raw: object): RewardsState {
     avatars: ids(r["avatars"], AVATARS).filter((a) => (AVATARS.find((x) => x.id === a)?.price ?? 0) > 0),
     avatar: "star",
     ...decodeFlower(r),
+    broken: ids(r["broken"], ROOM_ITEMS).filter((id) => room.includes(id)),
+    wearDay: Math.floor(num(r["wearDay"])),
+    repairSpent: Math.floor(num(r["repairSpent"])),
     at: num(r["at"]),
   };
 }
@@ -685,6 +752,9 @@ export function mergeRewards(a: RewardsState, b: RewardsState): RewardsState {
     avatar: newer.avatar,
     flowers: [...new Set([...a.flowers, ...b.flowers])],
     flower: newer.flower,
+    broken: newer.broken,
+    wearDay: newer.wearDay,
+    repairSpent: Math.max(a.repairSpent, b.repairSpent),
     at: Math.max(a.at, b.at),
   };
 }

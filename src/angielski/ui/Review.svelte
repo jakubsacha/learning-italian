@@ -139,7 +139,7 @@
   {/if}
   {#if result !== ""}
     <p class="gain" data-test="review-result" aria-live="polite">
-      {result === "ok" ? `Pamiętasz! +${gain} ⭐` : `To „${card.en}”. Jeszcze do tego wrócimy.`}
+      {result === "ok" ? gain > 0 ? `Pamiętasz! +${gain} ⭐` : "Pamiętasz! 💪" : `To „${card.en}”. Jeszcze do tego wrócimy.`}
     </p>
     <button class="big-btn show" data-test="review-next" onclick={next}>Dalej ➜</button>
   {/if}

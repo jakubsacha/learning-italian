@@ -33,6 +33,13 @@ import {
   flowerOf,
   flowerSentence,
   visitSentence,
+  ageHome,
+  brokenSentence,
+  dayNumber,
+  maxBroken,
+  repair,
+  repairPrice,
+  wearPerDay,
   homeOf,
   mergeRewards,
   petSentence,
@@ -42,6 +49,7 @@ import {
   weekKey,
 } from "./rewards";
 import { ANSWERS, playQuestion } from "./pet-play";
+import { decodePace, earn, everyNth, mergePace, paid } from "./pace";
 import { ART } from "./art";
 import { decodeSnapshot, fromStore, merge, scoreOf, toStore } from "./snapshot";
 import { KEYS } from "./storage";
@@ -130,6 +138,61 @@ describe("sklepik", () => {
     expect([flowerOf(homeOf(b.state)), flowerOf({}), flowerOf(null)]).toEqual(["rose", "daisy", "daisy"]);
     expect([0, 5, 20].map((n) => flowerSentence("Ola's", "rose", n))).toEqual(["Ola's rose is small.", "Ola's rose is big.", "Ola's rose is huge."]);
     expect(FLOWERS.filter((f) => f.price === 0)).toHaveLength(1);
+  });
+
+  it("rzeczy się psują: kilka dziennie, z limitem, tak samo na każdym urządzeniu, i nic nie znika", () => {
+    const all = ROOM_ITEMS.map((i) => i.id);
+    const day = dayNumber("2026-12-23");
+    const r = { ...EMPTY_REWARDS, room: all, at: 5 };
+    expect([2, 3, 12, 30, 52].map(wearPerDay)).toEqual([0, 1, 1, 3, 5]);
+    const first = ageHome(r, day);
+    expect(first).toMatchObject({ broken: [], wearDay: day });
+    const next = ageHome(first, day + 1);
+    expect(next.broken).toHaveLength(5);
+    expect(next.at).toBe(5);
+    expect(ageHome(next, day + 1)).toBe(next);
+    expect(ageHome({ ...first, room: [...all].reverse() }, day + 1).broken).toEqual(next.broken);
+    expect(ageHome(next, day + 2).broken.slice(0, 5)).toEqual(next.broken);
+    const holiday = ageHome(first, day + 60);
+    expect(holiday.broken).toHaveLength(maxBroken(52));
+    expect(new Set(holiday.broken).size).toBe(10);
+    expect(holiday.room).toEqual(all);
+    expect(ageHome(EMPTY_REWARDS, day)).toBe(EMPTY_REWARDS);
+  });
+
+  it("naprawa kosztuje jedną dziesiątą ceny; zepsutego nie da się ulepszyć; scalanie nie cofa naprawy", () => {
+    const r = { ...EMPTY_REWARDS, room: ["sofa", "tv", "lights"], levels: { sofa: 1 }, broken: ["sofa", "tv"], wearDay: 9, at: 1 };
+    const spent = spentOf(r);
+    expect(brokenSentence(r, "living")).toBe("The TV and the sofa are broken.");
+    expect(brokenSentence({ ...r, broken: ["sofa"] }, "living")).toBe("The sofa is broken.");
+    expect(brokenSentence({ ...r, broken: ["lights"] }, "living")).toBe("The lights are broken.");
+    expect(brokenSentence(r, "kitchen")).toBe("");
+    expect(upgradeRoom(r, 999, "sofa", 2)).toEqual({ ok: false, why: "Najpierw to napraw. 🔧" });
+    expect(repair(r, spent + 1, "sofa", 2)).toEqual({ ok: false, why: "Brakuje 1 ⭐." });
+    const f = repair(r, 999, "sofa", 2);
+    if (!f.ok) throw new Error(f.why);
+    expect(spentOf(f.state)).toBe(spent + 2);
+    expect(f.state).toMatchObject({ broken: ["tv"], levels: { sofa: 1 } });
+    expect(mergeRewards(r, f.state)).toMatchObject({ broken: ["tv"], repairSpent: 2 });
+    expect(decodeRewards(JSON.parse(JSON.stringify(f.state)))).toEqual(f.state);
+    expect(decodeRewards({ room: ["bed"], broken: ["sofa", "bed", 3] }).broken).toEqual(["bed"]);
+    expect(ROOM_ITEMS.every((i) => repairPrice(i) >= 1)).toBe(true);
+  });
+
+  it("tempo: 30 gwiazdek dziennie w całości, potem co druga i co trzecia, od jutra znów wszystkie", () => {
+    expect([12, 30, 31, 32, 90, 92, 93].map(paid)).toEqual([12, 30, 30, 31, 60, 60, 61]);
+    let p = { d: "", n: 0 };
+    let sum = 0;
+    for (let i = 0; i < 50; i++) {
+      const e = earn(p, 1, "2026-12-23");
+      p = e.pace;
+      sum += e.stars;
+    }
+    expect(sum).toBe(40);
+    expect([everyNth(p, "2026-12-23"), everyNth(p, "2026-12-24")]).toEqual([2, 1]);
+    expect(earn(p, 3, "2026-12-24")).toEqual({ pace: { d: "2026-12-24", n: 3 }, stars: 3 });
+    expect(mergePace(p, { d: "2026-12-23", n: 70 }).n).toBe(70);
+    expect(decodePace({ d: "x", n: 5 })).toEqual({ d: "", n: 0 });
   });
 
   it("lampki to liczba mnoga", () => {

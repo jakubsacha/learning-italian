@@ -17,6 +17,7 @@ import {
   readHave,
   readKnown,
   readMemory,
+  readPace,
   readRewards,
   readSections,
   readStars,
@@ -27,6 +28,7 @@ import {
 } from "./storage.js";
 import {
   EMPTY_REWARDS,
+  ageHome,
   balanceOf,
   buyAvatar,
   buyClothes,
@@ -35,11 +37,13 @@ import {
   upgradeRoom,
   choosePet,
   dayKey,
+  dayNumber,
   careNow,
   feed,
   paintRoom,
   petMood,
   play,
+  repair,
   unpaint,
   wear,
   weekKey,
@@ -51,6 +55,7 @@ import {
 } from "./rewards.js";
 import { afterAnswer, dueCards, starsForSelf, starsForWord, type Memory } from "./memory.js";
 import { EMPTY_DAILY, countAnswer, rewardFor, streakNow, taskFor, todays, type Daily, type Task } from "./daily.js";
+import { EMPTY_PACE, earn, everyNth, type Pace } from "./pace.js";
 import type { GardenNews } from "./cloud.js";
 import { EMPTY_PROGRESS, afterRound, exercise, mastered, stage2Open, type ExId, type HaveProgress } from "./have.js";
 
@@ -78,6 +83,8 @@ export class English {
   daily = $state.raw<Daily>(EMPTY_DAILY);
   /** Numer ostatniego podlania, za które gwiazdka już jest. */
   garden = $state(0);
+  /** Dzisiejsze tempo zdobywania gwiazdek. */
+  pace = $state.raw<Pace>(EMPTY_PACE);
   /** Krótki komunikat na górze ekranu (np. zrobione zadanie dnia); pusty = brak. */
   cheer = $state("");
   /** Zmienia się co minutę, żeby stan zwierzątka odświeżał się sam. */
@@ -118,6 +125,25 @@ export class English {
     this.memory = readMemory(store);
     this.daily = readDaily(store);
     this.garden = readGarden(store);
+    this.pace = readPace(store);
+    this.age();
+  }
+
+  /** Nowy dzień: część rzeczy w domu się psuje. */
+  age(): void {
+    const next = ageHome(this.rewards, dayNumber(this.today()));
+    if (next === this.rewards) return;
+    this.rewards = next;
+    this.#store.write(KEYS.rewards, next);
+  }
+
+  repair(id: string): string | null {
+    return this.#setRewards(repair(this.rewards, this.stars, id, this.#now().getTime()));
+  }
+
+  /** Za co którą odpowiedź jest teraz gwiazdka (1, 2 albo 3). */
+  everyNth(): 1 | 2 | 3 {
+    return everyNth(this.pace, this.today());
   }
 
   today(): string {
@@ -180,7 +206,7 @@ export class English {
       ...(news.given > 0 ? [`💧 Podlane! +${news.given} ⭐`] : []),
       ...(news.received > 0 ? [`🌷 Twój kwiatek podlewa: ${news.from.join(", ")}. +${news.received} ⭐`] : []),
     ];
-    this.addStars(news.given + news.received);
+    this.#addBonus(news.given + news.received);
     if (parts.length > 0) this.cheer = parts.join(" · ");
   }
 
@@ -296,7 +322,7 @@ export class English {
     this.daily = daily;
     this.#store.write(KEYS.daily, daily);
     if (won > 0) {
-      this.addStars(won);
+      this.#addBonus(won);
       this.cheer = `🎯 Zadanie dnia zrobione! +${won} ⭐ · 🔥 ${daily.streak}`;
     }
   }
@@ -323,9 +349,9 @@ export class English {
     const worth = opts.self === true ? starsForSelf(before, this.today()) : Math.min(opts.max ?? 2, starsForWord(before, this.today()));
     const stars = ok ? worth : 0;
     this.remember(card.en, ok);
-    this.addStars(stars);
+    const got = this.addStars(stars);
     if (ok && opts.self !== true) this.#count(unitOf(card.section));
-    return stars;
+    return got;
   }
 
   /** Słówka, których pora na powtórkę — ze wszystkich działów. */
@@ -333,7 +359,21 @@ export class English {
     return dueCards(this.memory, this.today());
   }
 
-  addStars(n: number): void {
+  /** Gwiazdki z ćwiczeń; po wielu jednego dnia przybywają wolniej. Zwraca, ile naprawdę doszło. */
+  addStars(n: number): number {
+    if (n <= 0) return 0;
+    const before = this.everyNth();
+    const { pace, stars } = earn(this.pace, n, this.today());
+    this.pace = pace;
+    this.#store.write(KEYS.pace, pace);
+    this.#addBonus(stars);
+    const now = this.everyNth();
+    if (now !== before) this.cheer = `🐢 Dużo dziś ćwiczysz! Teraz gwiazdka jest za co ${now === 2 ? "drugą" : "trzecią"} odpowiedź. Jutro znów za każdą.`;
+    return stars;
+  }
+
+  /** Gwiazdki liczone zawsze w całości: zadanie dnia i podlewanie. */
+  #addBonus(n: number): void {
     if (n <= 0) return;
     this.stars += n;
     this.#store.write(KEYS.stars, this.stars);

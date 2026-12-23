@@ -147,6 +147,10 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
 - **🎨 Malowanie**: 13 kolorów na ściany i podłogi; kupiony kolor działa we wszystkich pokojach.
 - **🏠 Odwiedziny**: z rankingu można wejść do czyjegoś domu (kolumna `home` w `english_scores`; bez niej
   reszta zapisu działa dalej).
+- **🔧 Zużycie**: codziennie psuje się około 8% rzeczy w domu (1–5, naraz najwyżej 10 i jedna trzecia). Naprawa to
+  jedna dziesiąta ceny i quiz; nic nie znika. Losowanie zależy od daty, więc każde urządzenie psuje to samo.
+- **🐢 Tempo** (`pace.ts`): pierwsze 30 ⭐ dnia z ćwiczeń w całości, potem za co drugą, a po 60 ⭐ za co trzecią odpowiedź.
+  Zadanie dnia i podlewanie zawsze w całości.
 - **🌷 Kwiatek**: ma go każdy (8 rodzajów, stokrotka za darmo), a inni podlewają go w odwiedzinach raz dziennie:
   +1 ⭐ dla obu osób. Limitu pilnuje baza (tabela `english_waterings` i trzy funkcje w `supabase-angielski.sql`);
   aplikacja pamięta numer ostatniego policzonego podlania, więc nic nie liczy się dwa razy.
