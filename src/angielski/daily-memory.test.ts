@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARDS } from "./words";
-import { afterAnswer, decodeMemory, dueCards, isDue, mergeMemory, starsForWord, typedInReview, type Entry } from "./memory";
+import { afterAnswer, decodeMemory, dueCards, isDue, mergeMemory, starsForSelf, starsForWord, typedInReview, type Entry } from "./memory";
 import { EMPTY_DAILY, countAnswer, decodeDaily, mergeDaily, rewardFor, streakNow, taskFor, type Task } from "./daily";
 import { FOODS, newOrder, request } from "./food";
 import { EMPTY_REWARDS, decodeHome, homeOf, petSentence, visitSentence } from "./rewards";
@@ -29,6 +29,13 @@ describe("pamięć słówek", () => {
     expect(starsForWord({ b: 1, d: day(1), m: 0 }, day(1))).toBe(1);
     expect(starsForWord({ b: 3, d: day(1), m: 0 }, day(3))).toBe(0);
     expect(starsForWord({ b: 3, d: day(1), m: 0 }, day(8))).toBe(2);
+  });
+
+  it("fiszki: gwiazdka raz dziennie za słówko, a przed terminem powtórki żadna", () => {
+    expect(starsForSelf(undefined, day(1))).toBe(1);
+    expect(starsForSelf({ b: 1, d: day(1), m: 0 }, day(1))).toBe(0);
+    expect(starsForSelf({ b: 1, d: day(1), m: 0 }, day(2))).toBe(1);
+    expect(starsForSelf({ b: 0, d: day(1), m: 1 }, day(1))).toBe(1);
   });
 
   it("kolejka: najpierw pomyłki; śmieci odpadają; scalanie bierze późniejszy wpis", () => {

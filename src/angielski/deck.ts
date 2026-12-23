@@ -6,6 +6,11 @@ import type { Card } from "./words.js";
 /** „Jeszcze raz" wraca po tylu kartach — na tyle późno, żeby nie pamiętać odpowiedzi z ekranu. */
 export const AGAIN_GAP = 3;
 
+/** Krócej niż tyle od pokazania karty do „Umiem!" to klikanie, a nie przypominanie sobie. */
+export const MIN_THINK_MS = 2500;
+
+export const tooFast = (shownAt: number, now: number): boolean => now - shownAt < MIN_THINK_MS;
+
 /** Bieżąca karta (pierwsza) trafia z powrotem do talii, `gap` miejsc dalej. */
 export function again<T>(queue: readonly T[], gap = AGAIN_GAP): T[] {
   const [first, ...rest] = queue;

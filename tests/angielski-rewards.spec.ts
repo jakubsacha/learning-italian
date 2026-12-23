@@ -477,6 +477,7 @@ test("fiszki: własna ocena daje najwyżej jedną gwiazdkę i nie robi zadania d
   await expect(page.getByTestId("review-open")).toHaveText("🔁 Powtórka: 1");
   for (let i = 0; i < 4; i++) {
     await page.getByTestId("flip").click();
+    await page.waitForTimeout(2600);
     await page.getByTestId("know").click();
   }
   await expect(page.getByTestId("stars")).toHaveText("⭐ 4");
@@ -537,4 +538,25 @@ test("malowanie pokoju: kolor po quizie, potem za darmo w innym pokoju; zostaje 
   await p.getByTestId("paint").locator("summary").click();
   await p.getByTestId("paint-reset").click();
   await expect(p.getByTestId("room-sentence")).not.toContainText("pink");
+});
+
+test("fiszki na wyścigi: szybkie „Umiem!” bez gwiazdek; po zastanowieniu gwiazdka, ale raz dziennie", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page);
+  const note = page.getByTestId("flash-note");
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press("Space");
+    await page.keyboard.press("2");
+  }
+  await expect(note).toContainText("Za szybko!");
+  await expect(page.getByTestId("count")).toHaveText("5 / 39");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 0");
+  await page.waitForTimeout(2600);
+  const en = await page.getByTestId("flashcard").getAttribute("data-word");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("2");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 1");
+  await expect(note).toHaveText("");
+  const memory = await page.evaluate(() => JSON.parse(localStorage.getItem("angielski.memory") ?? "{}"));
+  expect(Object.keys(memory)).toEqual([en]);
 });

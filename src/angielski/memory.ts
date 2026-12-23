@@ -39,6 +39,9 @@ export function starsForWord(e: Entry | undefined, today: string): 0 | 1 | 2 {
   return e.b >= WELL_KNOWN ? 0 : 1;
 }
 
+/** Fiszki ocenia się samemu, więc za słówko już dziś umiane drugiej gwiazdki nie ma. */
+export const starsForSelf = (e: Entry | undefined, today: string): 0 | 1 => (e === undefined || isDue(e, today) ? 1 : 0);
+
 /** Słówka do powtórki: najpierw te z pomyłkami i z najniższych pudełek. */
 export function dueCards(memory: Memory, today: string): Card[] {
   return CARDS.map((c) => ({ c, e: memory[c.en] }))

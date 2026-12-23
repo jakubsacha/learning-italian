@@ -139,7 +139,8 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
 - **🎯 Zadanie dnia** (`daily.ts`): jedno dziennie, zależne od daty; liczą się dobre odpowiedzi w ćwiczeniach
   (fiszki nie, bo ocenia się tam samemu). Nagroda 5 ⭐ i do 5 ⭐ więcej za serię dni 🔥.
 - **🔁 Powtórka** (`memory.ts`): słówka wracają po 1, 3, 7, 14 i 30 dniach, a po pomyłce od razu. Za słówko
-  do powtórki są 2 ⭐, za nowe 1 ⭐, za świetnie znane przed terminem 0. Lepiej znane trzeba wpisać.
+  do powtórki są 2 ⭐, za nowe 1 ⭐, za świetnie znane przed terminem 0.
+  W fiszkach gwiazdka jest raz dziennie za słówko i tylko, gdy od pokazania karty minęło 2,5 s. Lepiej znane trzeba wpisać.
 - **🍽️ Karmienie** (`food.ts`): zwierzątko prosi po angielsku o konkretne jedzenie, a trzeba podać właściwe z tacy.
   Najedzenie spada co 6 godzin, humor co 8 (u głodnego co 4); humor wraca przez zabawę, czyli pytania
   z „Is…” i „Has… got…” (`pet-play.ts`). Zwierzątko nigdy nie znika.

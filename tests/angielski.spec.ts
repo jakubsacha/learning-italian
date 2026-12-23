@@ -29,6 +29,7 @@ test("fiszka odwraca się na tłumaczenie, „Umiem!” daje gwiazdkę i następ
   await cards(page).getByTestId("flip").click();
   await expect(cards(page).getByTestId("flashcard")).toHaveClass(/flipped/);
   await expect(cards(page).getByTestId("answer")).not.toBeEmpty();
+  await page.waitForTimeout(2600); // szybsze „Umiem!” nie daje gwiazdki
   await cards(page).getByTestId("know").click();
   await expect(cards(page).getByTestId("count")).toHaveText("1 / 39");
   await expect(page.getByTestId("stars")).toHaveText("⭐ 1");

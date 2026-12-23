@@ -1,11 +1,12 @@
 <!--
   Fiszki: dotknij, żeby odwrócić. „Umiem!" zdejmuje kartę z talii,
   „Jeszcze raz" odkłada ją trzy karty dalej. Na końcu konfetti.
+  „Umiem!" kliknięte od razu po pokazaniu karty nie daje gwiazdki ani nie liczy się do powtórek.
 -->
 <script lang="ts">
   import type { English } from "../app.svelte.js";
   import type { Card } from "../words.js";
-  import { again } from "../deck.js";
+  import { again, tooFast } from "../deck.js";
   import { shuffle, systemRng } from "../../domain/random.js";
   import Picture from "./Picture.svelte";
   import Confetti from "../../ui/Confetti.svelte";
@@ -22,6 +23,10 @@
   let tricky = $state<readonly Card[]>([]);
   let burst = $state(0);
 
+  let note = $state("");
+  /** Kiedy pokazała się bieżąca karta. */
+  let shownAt = performance.now();
+
   const current = $derived(queue[0]);
   const done = $derived(total - queue.length);
 
@@ -30,7 +35,16 @@
     total = cards.length;
     flipped = false;
     tricky = [];
+    note = "";
+    shownAt = performance.now();
   }
+
+  /** Talia w tle (inna zakładka) nie nabija czasu na zastanowienie. */
+  $effect(() => {
+    void active;
+    void dir;
+    shownAt = performance.now();
+  });
 
   function flip(): void {
     if (current === undefined) return;
@@ -41,7 +55,9 @@
   function know(): void {
     if (current === undefined) return;
     app.setKnown(current, true);
-    app.answer(current, true, { self: true });
+    if (tooFast(shownAt, performance.now())) note = "⚡ Za szybko! Najpierw przypomnij sobie słówko, wtedy będzie gwiazdka.";
+    else note = app.answer(current, true, { self: true }) > 0 ? "" : "To słówko już dziś umiesz. Gwiazdka będzie przy powtórce.";
+    shownAt = performance.now();
     queue = queue.slice(1);
     flipped = false;
     if (queue.length === 0) burst += 1;
@@ -52,6 +68,8 @@
     const card = current;
     app.setKnown(card, false);
     app.answer(card, false);
+    note = "";
+    shownAt = performance.now();
     if (!tricky.includes(card)) tricky = [...tricky, card];
     queue = again(queue);
     flipped = false;
@@ -127,6 +145,7 @@
   {:else}
     <button class="big-btn show" data-test="flip" onclick={flip}>Pokaż 🔄</button>
   {/if}
+  <p class="gain" data-test="flash-note" role="status">{note}</p>
 {:else}
   <div class="finish" data-test="finish">
     <div class="trophy">🏆</div>

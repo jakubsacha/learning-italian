@@ -47,7 +47,7 @@ import {
   type RoomId,
   type Surface,
 } from "./rewards.js";
-import { afterAnswer, dueCards, starsForWord, type Memory } from "./memory.js";
+import { afterAnswer, dueCards, starsForSelf, starsForWord, type Memory } from "./memory.js";
 import { EMPTY_DAILY, countAnswer, rewardFor, streakNow, taskFor, todays, type Daily, type Task } from "./daily.js";
 import { EMPTY_PROGRESS, afterRound, exercise, mastered, stage2Open, type ExId, type HaveProgress } from "./have.js";
 
@@ -289,11 +289,12 @@ export class English {
 
   /**
    * Odpowiedź na słówko: gwiazdki zależą od tego, czy pora na powtórkę.
-   * `self` — ocena własna (fiszki): najwyżej jedna gwiazdka i bez zadania dnia.
+   * `self` — ocena własna (fiszki): jedna gwiazdka, gdy słówko jest nowe albo do powtórki, i bez zadania dnia.
    */
   answer(card: Card, ok: boolean, opts: { max?: number; self?: boolean } = {}): number {
-    const max = opts.self === true ? 1 : (opts.max ?? 2);
-    const stars = ok ? Math.min(max, starsForWord(this.memory[card.en], this.today())) : 0;
+    const before = this.memory[card.en];
+    const worth = opts.self === true ? starsForSelf(before, this.today()) : Math.min(opts.max ?? 2, starsForWord(before, this.today()));
+    const stars = ok ? worth : 0;
     this.remember(card.en, ok);
     this.addStars(stars);
     if (ok && opts.self !== true) this.#count(unitOf(card.section));
