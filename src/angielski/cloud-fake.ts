@@ -13,6 +13,8 @@ export type EnDb = {
   users: FakeUser[];
   progress: Record<string, unknown>;
   scores: Record<string, { username: string; stars: number; week: string; week_stars: number; avatar?: string; home?: unknown }>;
+  /** Podlania po kolei; numer to miejsce na liście + 1. */
+  waterings?: { owner: string; waterer: string; day: string }[];
   /** Symulacja braku tabel w chmurze. */
   broken?: boolean;
 };
@@ -23,6 +25,8 @@ declare global {
     __EN_TASK?: Task;
   }
 }
+
+const today = (): string => new Date().toISOString().slice(0, 10);
 
 export function fakeCloud(): EnglishCloud | null {
   const db = window.__EN_DB;
@@ -86,6 +90,33 @@ export function fakeCloud(): EnglishCloud | null {
     },
     async home(username) {
       return ok(Object.values(db.scores).find((s) => s.username === username)?.home ?? null);
+    },
+    async water(username) {
+      if (user === null) return err("Nie jesteś zalogowana.");
+      const me = user.username;
+      if (username === me) return ok("self" as const);
+      if (!Object.values(db.scores).some((s) => s.username === username)) return ok("nobody" as const);
+      const all = (db.waterings ??= []);
+      if (all.some((w) => w.owner === username && w.waterer === me && w.day === today())) return ok("already" as const);
+      all.push({ owner: username, waterer: me, day: today() });
+      return ok("ok" as const);
+    },
+    async flower(username) {
+      const mine = (db.waterings ?? []).filter((w) => w.owner === username);
+      return ok({ total: mine.length, today: mine.some((w) => w.waterer === user?.username && w.day === today()) });
+    },
+    async garden(since) {
+      const me = user?.username;
+      const all = (db.waterings ?? []).map((w, i) => ({ ...w, id: i + 1 }));
+      const fresh = all.filter((w) => w.id > since && (w.owner === me || w.waterer === me));
+      const received = fresh.filter((w) => w.owner === me);
+      return ok({
+        last: Math.max(since, ...fresh.map((w) => w.id)),
+        given: fresh.length - received.length,
+        received: received.length,
+        from: [...new Set(received.map((w) => w.waterer))],
+        total: all.filter((w) => w.owner === me).length,
+      });
     },
     async scores() {
       if (db.broken === true) return err("Chmura nie jest jeszcze przygotowana.");

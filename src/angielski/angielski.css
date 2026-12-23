@@ -1699,7 +1699,7 @@ button.stars-count {
 /* Dom: przełącznik pokojów i tła */
 .rooms-nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   margin-bottom: 8px;
 }
@@ -2496,4 +2496,68 @@ button.stars-count {
     animation: none;
     transition: none;
   }
+}
+
+.room-scene.garden {
+  --wall: linear-gradient(#a8dcf8, #e3f5fd);
+  --floor: #8bc774;
+  --line: 48%;
+}
+
+.room-scene.garage {
+  --wall: #cfd4da;
+  --floor: #8d959c;
+  --line: 64%;
+}
+
+.room-item.level-3 .pic {
+  filter: saturate(1.6) drop-shadow(0 0 3px #00b8d4) drop-shadow(0 0 8px #84ffff);
+}
+
+/* Kwiatek, który podlewają inni */
+.flower-card {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--sky-dark);
+}
+
+.flower-card .pet-sentence {
+  color: var(--ink);
+}
+
+.flower-pot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.flower-head {
+  font-size: 3rem;
+  line-height: 1.05;
+}
+
+.flower-pot.big .flower-head {
+  font-size: 4.4rem;
+}
+
+.flower-pot.huge .flower-head {
+  font-size: 6rem;
+}
+
+.pot {
+  width: 64px;
+  height: 42px;
+  background: linear-gradient(#a9502f 0 12px, #cf6a41 12px);
+  clip-path: polygon(0 0, 100% 0, 100% 28%, 92% 28%, 80% 100%, 20% 100%, 8% 28%, 0 28%);
+}
+
+.flower-info {
+  font-weight: 700;
+  color: var(--muted);
+  margin: 6px 0 0;
 }

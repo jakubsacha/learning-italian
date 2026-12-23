@@ -13,6 +13,7 @@ import {
   LATEST_UNIT,
   readCheck,
   readDaily,
+  readGarden,
   readHave,
   readKnown,
   readMemory,
@@ -29,6 +30,7 @@ import {
   balanceOf,
   buyAvatar,
   buyClothes,
+  buyFlower,
   buyRoom,
   upgradeRoom,
   choosePet,
@@ -49,6 +51,7 @@ import {
 } from "./rewards.js";
 import { afterAnswer, dueCards, starsForSelf, starsForWord, type Memory } from "./memory.js";
 import { EMPTY_DAILY, countAnswer, rewardFor, streakNow, taskFor, todays, type Daily, type Task } from "./daily.js";
+import type { GardenNews } from "./cloud.js";
 import { EMPTY_PROGRESS, afterRound, exercise, mastered, stage2Open, type ExId, type HaveProgress } from "./have.js";
 
 export class English {
@@ -73,6 +76,8 @@ export class English {
   memory = $state.raw<Memory>({});
   /** Zadanie dnia i seria dni. */
   daily = $state.raw<Daily>(EMPTY_DAILY);
+  /** Numer ostatniego podlania, za które gwiazdka już jest. */
+  garden = $state(0);
   /** Krótki komunikat na górze ekranu (np. zrobione zadanie dnia); pusty = brak. */
   cheer = $state("");
   /** Zmienia się co minutę, żeby stan zwierzątka odświeżał się sam. */
@@ -112,6 +117,7 @@ export class English {
     this.rewards = readRewards(store);
     this.memory = readMemory(store);
     this.daily = readDaily(store);
+    this.garden = readGarden(store);
   }
 
   today(): string {
@@ -155,6 +161,27 @@ export class English {
   /** Kupno albo wybór awatara. */
   buyAvatar(id: string): string | null {
     return this.#setRewards(buyAvatar(this.rewards, this.stars, id, this.#now().getTime()));
+  }
+
+  /** Kupno albo zmiana kwiatka. */
+  buyFlower(id: string): string | null {
+    return this.#setRewards(buyFlower(this.rewards, this.stars, id, this.#now().getTime()));
+  }
+
+  /**
+   * Gwiazdki za podlania nowsze niż `since`. Gdy w międzyczasie policzyło je inne
+   * zapytanie, `since` jest już nieaktualne i nic się nie dolicza drugi raz.
+   */
+  collect(since: number, news: GardenNews): void {
+    if (since !== this.garden || news.last <= since) return;
+    this.garden = news.last;
+    this.#store.write(KEYS.garden, news.last);
+    const parts = [
+      ...(news.given > 0 ? [`💧 Podlane! +${news.given} ⭐`] : []),
+      ...(news.received > 0 ? [`🌷 Twój kwiatek podlewa: ${news.from.join(", ")}. +${news.received} ⭐`] : []),
+    ];
+    this.addStars(news.given + news.received);
+    if (parts.length > 0) this.cheer = parts.join(" · ");
   }
 
   feedPet(): string | null {

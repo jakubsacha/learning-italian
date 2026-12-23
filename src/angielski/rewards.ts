@@ -1,17 +1,19 @@
 /**
- * Nagrody za gwiazdki: cztery pokoje do urządzenia (meble z Unitu 3 i sprzęty) i zwierzątko do
+ * Nagrody za gwiazdki: pokoje, ogród i garaż do urządzenia (meble z Unitu 3 i sprzęty), kwiatek i zwierzątko do
  * ubierania (ubrania z Unitu 2) i karmienia. Nagroda sama uczy słówek: każdy
  * przedmiot ma angielską nazwę, a zwierzątko opisuje zdanie z „have got".
  * Czyste funkcje — data przychodzi z zewnątrz.
  */
 
-export type RoomId = "bedroom" | "living" | "kitchen" | "bathroom";
+export type RoomId = "bedroom" | "living" | "kitchen" | "bathroom" | "garden" | "garage";
 
 export const ROOMS: readonly { readonly id: RoomId; readonly en: string; readonly pl: string; readonly icon: string }[] = [
   { id: "bedroom", en: "bedroom", pl: "sypialnia", icon: "🛏️" },
   { id: "living", en: "living room", pl: "salon", icon: "🛋️" },
   { id: "kitchen", en: "kitchen", pl: "kuchnia", icon: "🍳" },
   { id: "bathroom", en: "bathroom", pl: "łazienka", icon: "🛁" },
+  { id: "garden", en: "garden", pl: "ogród", icon: "🌳" },
+  { id: "garage", en: "garage", pl: "garaż", icon: "🚗" },
 ];
 
 export type RoomItem = {
@@ -38,6 +40,8 @@ const bed = inRoom("bedroom");
 const liv = inRoom("living");
 const kit = inRoom("kitchen");
 const bat = inRoom("bathroom");
+const gar = inRoom("garden");
+const car = inRoom("garage");
 
 /** Kolejność = kolejność rysowania (dywan pod spodem, poduszka na łóżku). */
 export const ROOM_ITEMS: readonly RoomItem[] = [
@@ -86,6 +90,27 @@ export const ROOM_ITEMS: readonly RoomItem[] = [
   bat("bath", "bath", "wanna", 12, 38, 83, 32),
   bat("hairdryer", "hairdryer", "suszarka do włosów", 11, 53, 27, 11),
   bat("duck", "rubber duck", "gumowa kaczuszka", 9, 74, 87, 13),
+
+  gar("treehouse", "treehouse", "domek na drzewie", 70, 15, 34, 30),
+  gar("fountain", "fountain", "fontanna", 45, 49, 43, 19),
+  gar("swing", "swing", "huśtawka", 20, 80, 38, 27),
+  gar("bench", "bench", "ławka", 12, 63, 58, 16),
+  gar("snowman", "snowman", "bałwan", 15, 36, 57, 13),
+  gar("trampoline", "trampoline", "trampolina", 30, 53, 76, 24),
+  gar("slide", "slide", "zjeżdżalnia", 25, 89, 66, 22),
+  gar("pool", "swimming pool", "basen", 60, 17, 84, 32),
+  gar("tent", "tent", "namiot", 22, 76, 85, 22),
+  gar("football", "football", "piłka nożna", 8, 47, 93, 8),
+
+  car("ladder", "ladder", "drabina", 10, 8, 46, 24),
+  car("helmet", "helmet", "kask", 10, 28, 20, 12),
+  car("robot", "robot", "robot", 60, 90, 49, 21),
+  car("car", "car", "samochód", 80, 49, 50, 48),
+  car("motorbike", "motorbike", "motocykl", 50, 20, 79, 32),
+  car("bike", "bike", "rower", 25, 50, 82, 25),
+  car("scooter", "scooter", "hulajnoga", 20, 72, 79, 19),
+  car("skateboard", "skateboard", "deskorolka", 18, 90, 90, 17),
+  car("toolbox", "toolbox", "skrzynka na narzędzia", 12, 90, 74, 13),
 ];
 
 export type PetKind = "cat" | "dog" | "rabbit" | "panda";
@@ -219,13 +244,34 @@ export type Surface = "wall" | "floor";
 export type Paint = Readonly<Partial<Record<RoomId, Readonly<Partial<Record<Surface, string>>>>>>;
 
 /**
- * Ulepszenia rzeczy w domu: zwykła → nowa ✨ → fajna 🌟. Przymiotniki są z Unitu 2,
- * a w zdaniu stoją przed rzeczownikiem („a new bed"). Koszt: raz, potem dwa razy cena.
+ * Ulepszenia rzeczy w domu: zwykła → nowa ✨ → fajna 🌟 → piękna 💎. Przymiotniki
+ * w zdaniu stoją przed rzeczownikiem („a new bed"). Koszt: raz, dwa razy, cztery razy cena.
  */
 export const UPGRADES: readonly { readonly en: string; readonly pl: string; readonly icon: string; readonly times: number }[] = [
   { en: "new", pl: "nowy", icon: "✨", times: 1 },
   { en: "cool", pl: "fajny", icon: "🌟", times: 2 },
+  { en: "beautiful", pl: "piękny", icon: "💎", times: 4 },
 ];
+
+/** Kwiatek, który ma każdy; inni podlewają go raz dziennie. Stokrotka jest za darmo. */
+export type Flower = { readonly id: string; readonly emoji: string; readonly en: string; readonly pl: string; readonly price: number };
+
+export const FLOWERS: readonly Flower[] = [
+  { id: "daisy", emoji: "🌼", en: "daisy", pl: "stokrotka", price: 0 },
+  { id: "tulip", emoji: "🌷", en: "tulip", pl: "tulipan", price: 9 },
+  { id: "cactus", emoji: "🌵", en: "cactus", pl: "kaktus", price: 14 },
+  { id: "rose", emoji: "🌹", en: "rose", pl: "róża", price: 20 },
+  { id: "sunflower", emoji: "🌻", en: "sunflower", pl: "słonecznik", price: 28 },
+  { id: "clover", emoji: "🍀", en: "clover", pl: "koniczyna", price: 35 },
+  { id: "hibiscus", emoji: "🌺", en: "hibiscus", pl: "hibiskus", price: 45 },
+  { id: "cherryblossom", emoji: "🌸", en: "cherry blossom", pl: "kwiat wiśni", price: 60 },
+];
+
+/** Kwiatek rośnie od podlewania — z przymiotnikiem do zdania. */
+export const flowerSize = (waterings: number): "small" | "big" | "huge" => (waterings < 5 ? "small" : waterings < 20 ? "big" : "huge");
+
+export const flowerSentence = (whose: string, id: string, waterings: number): string =>
+  `${whose} ${FLOWERS.find((f) => f.id === id)?.en ?? "flower"} is ${flowerSize(waterings)}.`;
 
 export type RewardsState = {
   /** Ile razy ulepszono rzecz (brak wpisu = ani razu). */
@@ -247,6 +293,9 @@ export type RewardsState = {
   /** Kupione awatary i ten wybrany (darmowa gwiazdka jest zawsze). */
   readonly avatars: readonly string[];
   readonly avatar: string;
+  /** Kupione kwiatki i ten, który stoi w domu (stokrotka jest zawsze). */
+  readonly flowers: readonly string[];
+  readonly flower: string;
   /** Kiedy ostatnio coś zmieniono (ms) — przy scalaniu wygrywa nowszy strój i zwierzątko. */
   readonly at: number;
 };
@@ -266,6 +315,8 @@ export const EMPTY_REWARDS: RewardsState = {
   foodSpent: 0,
   avatars: [],
   avatar: "star",
+  flowers: [],
+  flower: "daisy",
   at: 0,
 };
 
@@ -288,7 +339,7 @@ export function nextUpgrade(r: RewardsState, item: RoomItem): { en: string; pl: 
 
 /** Ile gwiazdek wydano łącznie. */
 export const spentOf = (r: RewardsState): number =>
-  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + price(COLOURS, r.colours) + upgradesSpent(r) + r.foodSpent;
+  price(ROOM_ITEMS, r.room) + price(CLOTHES, r.closet) + price(AVATARS, r.avatars) + price(COLOURS, r.colours) + price(FLOWERS, r.flowers) + upgradesSpent(r) + r.foodSpent;
 
 /** Czy awatar jest dostępny: darmowy albo kupiony. */
 export const ownsAvatar = (r: RewardsState, id: string): boolean =>
@@ -369,6 +420,18 @@ export function buyAvatar(r: RewardsState, earned: number, id: string, now: numb
   if (ownsAvatar(r, id)) return { ok: true, state: { ...r, avatar: id, at: now } };
   if (balanceOf(earned, r) < item.price) return { ok: false, why: `Brakuje ${item.price - balanceOf(earned, r)} ⭐.` };
   return { ok: true, state: { ...r, avatars: [...r.avatars, id], avatar: id, at: now } };
+}
+
+export const ownsFlower = (r: RewardsState, id: string): boolean =>
+  FLOWERS.some((f) => f.id === id && (f.price === 0 || r.flowers.includes(id)));
+
+/** Kupno albo zmiana kwiatka; to, ile razy go podlano, zostaje. */
+export function buyFlower(r: RewardsState, earned: number, id: string, now: number): Buy {
+  const item = FLOWERS.find((x) => x.id === id);
+  if (item === undefined) return { ok: false, why: "Nie ma takiego kwiatka." };
+  if (ownsFlower(r, id)) return { ok: true, state: { ...r, flower: id, at: now } };
+  if (balanceOf(earned, r) < item.price) return { ok: false, why: `Brakuje ${item.price - balanceOf(earned, r)} ⭐.` };
+  return { ok: true, state: { ...r, flowers: [...r.flowers, id], flower: id, at: now } };
 }
 
 /** Nowy kolor od razu trafia na wskazaną ścianę albo podłogę; kupiony maluje za darmo. */
@@ -452,13 +515,16 @@ export function petSentence(r: RewardsState, whose = "My"): string {
   return `${whose} ${pet} has got ${list}.`;
 }
 
+/** W ogrodzie i garażu nie stoją meble, więc puste miejsce opisuje „anything". */
+const nothingIn = (room: RoomId): string => (room === "garden" || room === "garage" ? "anything" : "any furniture");
+
 /** Zdanie o pokoju — z „there is / there isn't". */
 export function roomSentence(r: RewardsState, room: RoomId = "bedroom"): string {
   const where = `in my ${ROOMS.find((x) => x.id === room)?.en ?? "room"}`;
   // Lampki (liczba mnoga) na końcu, żeby po „There is" stała liczba pojedyncza.
   const owned = ROOM_ITEMS.filter((x) => x.room === room && r.room.includes(x.id));
   const items = [...owned.filter((x) => x.id !== "lights"), ...owned.filter((x) => x.id === "lights")].map((x) => withArticle(x, levelOf(r, x.id)));
-  if (items.length === 0) return `There isn't any furniture ${where}.`;
+  if (items.length === 0) return `There isn't ${nothingIn(room)} ${where}.`;
   if (items.length === 1 && r.room.includes("lights") && room === "living") return `There are ${items[0] ?? ""} ${where}.`;
   if (items.length === 1) return `There is ${items[0] ?? ""} ${where}.`;
   return `There is ${items.slice(0, -1).join(", ")} and ${items[items.length - 1] ?? ""} ${where}.`;
@@ -477,9 +543,15 @@ function withArticle(x: RoomItem, level: number): string {
 }
 
 /** Dom pokazywany innym: meble, ulepszenia i zwierzątko w stroju — nic o wydatkach. */
-export type Home = Pick<RewardsState, "room" | "levels" | "pet" | "wearing" | "paint">;
+export type Home = Pick<RewardsState, "room" | "levels" | "pet" | "wearing" | "paint" | "flower">;
 
-export const homeOf = (r: RewardsState): Home => ({ room: r.room, levels: r.levels, pet: r.pet, wearing: r.wearing, paint: r.paint });
+export const homeOf = (r: RewardsState): Home => ({ room: r.room, levels: r.levels, pet: r.pet, wearing: r.wearing, paint: r.paint, flower: r.flower });
+
+/** Kwiatek z cudzego domu; dom sprzed kwiatków ma stokrotkę. */
+export const flowerOf = (raw: unknown): string => {
+  const id = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>)["flower"] : null;
+  return FLOWERS.find((f) => f.id === id)?.id ?? "daisy";
+};
 
 /** Cudzy dom z chmury, sprawdzony tak samo jak własny zapis; `null`, gdy nic tam nie ma. */
 export function decodeHome(raw: unknown): RewardsState | null {
@@ -496,7 +568,7 @@ export function visitSentence(who: string, r: RewardsState, room: RoomId): strin
   const name = who.charAt(0).toUpperCase() + who.slice(1);
   const where = `in the ${ROOMS.find((x) => x.id === room)?.en ?? "room"}`;
   const items = ROOM_ITEMS.filter((x) => x.room === room && r.room.includes(x.id)).map((x) => withArticle(x, levelOf(r, x.id)));
-  return items.length === 0 ? `${name} hasn't got any furniture ${where}.` : `${name} has got ${listed(items)} ${where}.`;
+  return items.length === 0 ? `${name} hasn't got ${nothingIn(room)} ${where}.` : `${name} has got ${listed(items)} ${where}.`;
 }
 
 /* ---------- Odczyt i scalanie ---------- */
@@ -529,8 +601,15 @@ function decodeBase(raw: object): RewardsState {
     foodSpent: Math.floor(num(r["foodSpent"])),
     avatars: ids(r["avatars"], AVATARS).filter((a) => (AVATARS.find((x) => x.id === a)?.price ?? 0) > 0),
     avatar: "star",
+    ...decodeFlower(r),
     at: num(r["at"]),
   };
+}
+
+function decodeFlower(r: Record<string, unknown>): Pick<RewardsState, "flowers" | "flower"> {
+  const flowers = ids(r["flowers"], FLOWERS).filter((id) => id !== "daisy");
+  const chosen = flowerOf(r);
+  return { flowers, flower: flowers.includes(chosen) ? chosen : "daisy" };
 }
 
 /** Poziomy tylko dla posiadanych rzeczy i nie wyższe, niż istnieją. */
@@ -604,6 +683,8 @@ export function mergeRewards(a: RewardsState, b: RewardsState): RewardsState {
     foodSpent: Math.max(a.foodSpent, b.foodSpent),
     avatars: [...new Set([...a.avatars, ...b.avatars])],
     avatar: newer.avatar,
+    flowers: [...new Set([...a.flowers, ...b.flowers])],
+    flower: newer.flower,
     at: Math.max(a.at, b.at),
   };
 }

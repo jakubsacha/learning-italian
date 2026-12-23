@@ -28,6 +28,11 @@ import {
   petMood,
   play,
   unpaint,
+  FLOWERS,
+  buyFlower,
+  flowerOf,
+  flowerSentence,
+  visitSentence,
   homeOf,
   mergeRewards,
   petSentence,
@@ -76,12 +81,12 @@ describe("sklepik", () => {
     expect(petSentence(r)).toBe("My cat hasn't got any clothes.");
   });
 
-  it("ulepszanie: new, potem cool, za cenę i dwie ceny; zdanie z przymiotnikiem", () => {
+  it("ulepszanie: new, cool, beautiful za cenę, dwie i cztery; zdanie z przymiotnikiem", () => {
     let r = { ...EMPTY_REWARDS, room: ["armchair"] };
     expect(roomSentence(r, "living")).toContain("There is an armchair");
     expect(upgradeRoom(EMPTY_REWARDS, 100, "bed", 1)).toEqual({ ok: false, why: "Najpierw to kup." });
     expect(upgradeRoom(r, 17, "armchair", 1)).toEqual({ ok: false, why: "Brakuje 1 ⭐." });
-    for (const [spent, word] of [[18, "new"], [36, "cool"]] as const) {
+    for (const [spent, word] of [[18, "new"], [36, "cool"], [72, "beautiful"]] as const) {
       const u = upgradeRoom(r, 100, "armchair", 1);
       if (!u.ok) throw new Error(u.why);
       r = { ...u.state, room: ["armchair"] };
@@ -97,8 +102,34 @@ describe("sklepik", () => {
     const d = decodeRewards({ room: ["bed", "desk"], levels: { bed: 9, desk: "x", sofa: 1 } });
     expect(d.levels).toEqual({ bed: UPGRADES.length });
     const m = mergeRewards({ ...d, levels: { bed: 1, desk: 1 }, at: 9 }, d);
-    expect(levelOf(m, "bed")).toBe(2);
+    expect(levelOf(m, "bed")).toBe(3);
     expect(levelOf(m, "desk")).toBe(1);
+  });
+
+  it("ogród i garaż: własne zdania; cały dom na maksa mieści się w limicie bazy", () => {
+    expect(new Set(ROOM_ITEMS.map((i) => i.id)).size).toBe(ROOM_ITEMS.length);
+    expect(roomSentence(EMPTY_REWARDS, "garden")).toBe("There isn't anything in my garden.");
+    expect(visitSentence("ola", EMPTY_REWARDS, "garage")).toBe("Ola hasn't got anything in the garage.");
+    expect(roomSentence({ ...EMPTY_REWARDS, room: ["car", "bike"] }, "garage")).toBe("There is a car and a bike in my garage.");
+    const all = ROOM_ITEMS.map((i) => i.id);
+    const home = homeOf({ ...EMPTY_REWARDS, room: all, levels: Object.fromEntries(all.map((id) => [id, 3])), wearing: CLOTHES.map((c) => c.id) });
+    expect(JSON.stringify(home, null, 1).length).toBeLessThan(5000);
+  });
+
+  it("kwiatek: stokrotka za darmo, inne za gwiazdki, rośnie od podlewania", () => {
+    expect(buyFlower(EMPTY_REWARDS, 5, "rose", 1)).toEqual({ ok: false, why: "Brakuje 15 ⭐." });
+    const b = buyFlower(EMPTY_REWARDS, 20, "rose", 1);
+    if (!b.ok) throw new Error(b.why);
+    expect(spentOf(b.state)).toBe(20);
+    const back = buyFlower(b.state, 20, "daisy", 2);
+    if (!back.ok) throw new Error(back.why);
+    expect(back.state).toMatchObject({ flower: "daisy", flowers: ["rose"] });
+    expect(decodeRewards(JSON.parse(JSON.stringify(b.state)))).toEqual(b.state);
+    expect(decodeRewards({ flower: "rose" }).flower).toBe("daisy");
+    expect(mergeRewards(b.state, { ...EMPTY_REWARDS, flowers: ["tulip"] })).toMatchObject({ flower: "rose", flowers: ["rose", "tulip"] });
+    expect([flowerOf(homeOf(b.state)), flowerOf({}), flowerOf(null)]).toEqual(["rose", "daisy", "daisy"]);
+    expect([0, 5, 20].map((n) => flowerSentence("Ola's", "rose", n))).toEqual(["Ola's rose is small.", "Ola's rose is big.", "Ola's rose is huge."]);
+    expect(FLOWERS.filter((f) => f.price === 0)).toHaveLength(1);
   });
 
   it("lampki to liczba mnoga", () => {

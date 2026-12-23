@@ -107,7 +107,7 @@ describe("karmienie i odwiedziny", () => {
 
   it("cudzy dom: bez wydatków, odporny na śmieci, zdania z has got", () => {
     const r = { ...EMPTY_REWARDS, room: ["bed", "desk"], levels: { bed: 2 }, pet: "cat" as const, closet: ["cap", "boots"], wearing: ["cap"], foodSpent: 8 };
-    expect(homeOf(r)).toEqual({ room: ["bed", "desk"], levels: { bed: 2 }, pet: "cat", wearing: ["cap"], paint: {} });
+    expect(homeOf(r)).toEqual({ room: ["bed", "desk"], levels: { bed: 2 }, pet: "cat", wearing: ["cap"], paint: {}, flower: "daisy" });
     const h = decodeHome({ ...homeOf(r), room: ["bed", "desk", "<b>"] });
     if (h === null) throw new Error("brak domu");
     expect(visitSentence("ola", h, "bedroom")).toBe("Ola has got a cool bed and a desk in the bedroom.");

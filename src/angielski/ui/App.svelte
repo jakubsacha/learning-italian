@@ -32,7 +32,7 @@
 
   type View = "learn" | "review" | "rewards" | "ranking" | "account";
   let view = $state<View>("learn");
-  let part = $state<"room" | "pet" | "avatar">("room");
+  let part = $state<"room" | "pet" | "avatar" | "flower">("room");
   const VIEWS: readonly (readonly [View, string])[] = [
     ["learn", "📚 Nauka"],
     ["rewards", "🎁 Nagrody"],
@@ -164,6 +164,9 @@
   }
 </script>
 
+<!-- Powrót do karty: może ktoś w międzyczasie podlał kwiatek. -->
+<svelte:document onvisibilitychange={() => { if (!document.hidden) void sync.collect(); }} />
+
 <div class="en-wrap">
   <div role="status">{#if app.cheer !== ""}<p class="cheer" data-test="cheer">{app.cheer}</p>{/if}</div>
   <header class="en-top">
@@ -180,7 +183,7 @@
   </nav>
 
   {#if view === "rewards"}
-    <section class="en-panel" data-test="panel-rewards"><Rewards {app} bind:part /></section>
+    <section class="en-panel" data-test="panel-rewards"><Rewards {app} {sync} bind:part /></section>
   {:else if view === "ranking"}
     <section class="en-panel" data-test="panel-ranking"><Ranking {app} {sync} onaccount={() => (view = "account")} /></section>
   {:else if view === "account"}

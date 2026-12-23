@@ -1,5 +1,5 @@
 <!--
-  Mój dom: cztery pokoje, a kupione meble i sprzęty stają w swoim. Dotknięcie mebla czyta jego nazwę
+  Mój dom: pokoje, ogród i garaż, a kupione meble i sprzęty stają w swoim. Dotknięcie mebla czyta jego nazwę
   po angielsku, a pod pokojem jest zdanie z „there is" o tym, co w nim stoi.
 -->
 <script lang="ts">
@@ -75,15 +75,15 @@
   <BuyQuiz {app} item={q.item} pool={q.pool} onpass={() => (q.upgrade ? upgrade(q.id, q.item.en) : buy(q.id))} onclose={() => (asking = null)} />
 {/if}
 
-<RoomScene rewards={app.rewards} bind:room bind:label say={(t) => app.say(t)} empty="Pusty pokój… Kup pierwszą rzecz! 🛒" />
+<RoomScene rewards={app.rewards} bind:room bind:label say={(t) => app.say(t)} empty="Pusto tu… Kup pierwszą rzecz! 🛒" />
 <p class="pet-sentence" data-test="room-sentence">
   {sentence}
   <button class="say-mini" aria-label="Przeczytaj" onclick={() => app.say(sentence)}>🔊</button>
 </p>
-<Paint {app} {room} />
+{#if room !== "garden"}<Paint {app} {room} />{/if}
 {#if note !== ""}<p class="shop-note" data-test="shop-note">{note}</p>{/if}
 
-{#if owned.length > 0}<p class="shop-tip">⬆️ To, co już masz, możesz ulepszyć: new ✨, a potem cool 🌟</p>{/if}
+{#if owned.length > 0}<p class="shop-tip">⬆️ To, co już masz, możesz ulepszyć: new ✨, cool 🌟, a potem beautiful 💎</p>{/if}
 
 <div class="shop" data-test="room-shop">
   {#each here as i (i.id)}
@@ -95,7 +95,7 @@
       <Picture art={{ draw: i.art }} size="small" />
       <b>{i.pl}</b>
       <small class="en-name">{has ? itemName(app.rewards, i) : "???"}</small>
-      <span class="price" class:short={!done && app.balance < cost}>{done ? "🌟 max" : has ? `⬆️ ⭐ ${cost}` : `⭐ ${cost}`}</span>
+      <span class="price" class:short={!done && app.balance < cost}>{done ? "💎 max" : has ? `⬆️ ⭐ ${cost}` : `⭐ ${cost}`}</span>
     </button>
   {/each}
 </div>

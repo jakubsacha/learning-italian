@@ -2,7 +2,8 @@
 <script lang="ts">
   import type { English } from "../app.svelte.js";
   import type { CloudSync } from "../sync.svelte.js";
-  import { avatarEmoji, decodeHome, paintSentence, petSentence, visitSentence, type RewardsState, type RoomId } from "../rewards.js";
+  import { avatarEmoji, decodeHome, flowerOf, flowerSentence, paintSentence, petSentence, visitSentence, type RewardsState, type RoomId } from "../rewards.js";
+  import FlowerPot from "./FlowerPot.svelte";
   import RoomScene from "./RoomScene.svelte";
   import PetFigure from "./PetFigure.svelte";
 
@@ -11,14 +12,38 @@
 
   let room = $state<RoomId>("bedroom");
   let home = $state.raw<RewardsState | null>(null);
+  let flower = $state<string | null>(null);
+  let total = $state(0);
+  let watered = $state(false);
+  let busy = $state(false);
+  let flowerNote = $state("");
   let note = $state("Pukam do drzwi… 🚪");
+
+  const mine = $derived(who === sync.user);
+
+  async function water(): Promise<void> {
+    busy = true;
+    const r = await sync.water(who);
+    busy = false;
+    if (!r.ok) flowerNote = r.error;
+    else if (r.value === "nobody" || r.value === "self") flowerNote = "Tego kwiatka nie da się podlać.";
+    else {
+      if (r.value === "ok") total += 1;
+      watered = true;
+    }
+  }
 
   const name = $derived(who.charAt(0).toUpperCase() + who.slice(1));
 
   $effect(() => {
     void sync.home(who).then((r) => {
       home = r.ok ? decodeHome(r.value) : null;
+      if (r.ok) flower = flowerOf(r.value);
       note = !r.ok ? r.error : home === null ? `${name} nie ma jeszcze nic w domu.` : "";
+    });
+    void sync.flower(who).then((r) => {
+      if (r.ok) ({ total, today: watered } = r.value);
+      else flowerNote = r.error;
     });
   });
 </script>
@@ -44,5 +69,20 @@
         {@render line(petSentence(home, `${name}'s`), "visit-pet")}
       </div>
     {/if}
+  {/if}
+  {#if flower !== null}
+    <div class="flower-card">
+      <FlowerPot id={flower} {total} />
+      {@render line(flowerSentence(`${name}'s`, flower, total), "visit-flower")}
+      {#if flowerNote !== ""}
+        <p class="flower-info" data-test="water-note">{flowerNote}</p>
+      {:else if mine}
+        <p class="flower-info" data-test="water-note">To Twój kwiatek. Podlewać mogą go inni.</p>
+      {:else if watered}
+        <p class="flower-info" data-test="water-note">💧 Podlany! Wróć jutro.</p>
+      {:else}
+        <button class="big-btn good" data-test="water" disabled={busy} onclick={() => void water()}>💧 Podlej (po 1 ⭐ dla Was)</button>
+      {/if}
+    </div>
   {/if}
 </div>

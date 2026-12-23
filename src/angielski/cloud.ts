@@ -19,6 +19,31 @@ export type Score = {
   readonly avatar: string;
 };
 
+/** Kwiatek z rankingu: ile razy go podlano i czy ja już dziś podlałam. */
+export type FlowerInfo = { readonly total: number; readonly today: boolean };
+
+/** Podlania od numeru `since`: ile ja podlałam, ile razy podlano mój kwiatek i kto. */
+export type GardenNews = {
+  readonly last: number;
+  readonly given: number;
+  readonly received: number;
+  readonly from: readonly string[];
+  readonly total: number;
+};
+
+export type Watered = "ok" | "already" | "self" | "nobody";
+
+const count = (v: unknown): number => (typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : 0);
+const fields = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
+
+export const decodeFlowerInfo = (v: unknown): FlowerInfo => ({ total: count(fields(v)["total"]), today: fields(v)["today"] === true });
+
+export const decodeNews = (v: unknown): GardenNews => {
+  const r = fields(v);
+  const from = Array.isArray(r["from"]) ? r["from"].filter((x): x is string => typeof x === "string") : [];
+  return { last: count(r["last"]), given: count(r["given"]), received: count(r["received"]), from, total: count(r["total"]) };
+};
+
 export type EnglishCloud = {
   currentUser(): Promise<string | null>;
   signIn(credentials: Credentials): Promise<Result<string>>;
@@ -30,6 +55,10 @@ export type EnglishCloud = {
   scores(): Promise<Result<readonly Score[]>>;
   /** Dom osoby z rankingu (surowy zapis, do `decodeHome`) albo `null`, gdy go nie ma. */
   home(username: string): Promise<Result<unknown>>;
+  /** Podlewa czyjś kwiatek; że tylko raz dziennie, pilnuje baza. */
+  water(username: string): Promise<Result<Watered>>;
+  flower(username: string): Promise<Result<FlowerInfo>>;
+  garden(since: number): Promise<Result<GardenNews>>;
 };
 
 /** Pseudonim → adres dla Supabase. Inna domena niż kurs włoski, więc konta się nie mieszają. */

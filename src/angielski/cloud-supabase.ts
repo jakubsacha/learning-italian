@@ -8,7 +8,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { SUPABASE_KEY, SUPABASE_URL } from "../config.js";
 import { validate } from "../adapters/supabase-sync.js";
 import { err, ok } from "../domain/types.js";
-import { EN_EMAIL_DOMAIN, decodeScore, type EnglishCloud, type Score } from "./cloud.js";
+import { EN_EMAIL_DOMAIN, decodeFlowerInfo, decodeNews, decodeScore, type EnglishCloud, type Score, type Watered } from "./cloud.js";
 
 const mail = (username: string): string => `${username}@${EN_EMAIL_DOMAIN}`;
 
@@ -26,6 +26,10 @@ const describe = (e: { message: string; code?: string }): string =>
 /** Kolumna `home` doszła później: dopóki jej nie ma w bazie, reszta zapisu ma działać bez niej. */
 const noHomeColumn = (e: { message: string; code?: string }): boolean =>
   (e.code === "PGRST204" || e.code === "42703") && /\bhome\b/.test(e.message);
+
+/** Podlewanie to funkcje w bazie, które doszły później niż ranking. */
+const describeGarden = (e: { message: string; code?: string }): string =>
+  e.code === "PGRST202" || e.code === "42883" ? "Podlewanie zadziała po ponownym uruchomieniu supabase-angielski.sql." : describe(e);
 
 export async function supabaseCloud(): Promise<EnglishCloud> {
   const { createClient } = await import("@supabase/supabase-js");
@@ -105,6 +109,22 @@ export async function supabaseCloud(): Promise<EnglishCloud> {
         return err(noHomeColumn(error) ? "Odwiedziny zadziałają po ponownym uruchomieniu supabase-angielski.sql." : describe(error));
       }
       return ok((data as { home?: unknown } | null)?.home ?? null);
+    },
+
+    async water(username) {
+      const { data, error } = await sb.rpc("english_water", { who: username });
+      if (error !== null) return err(describeGarden(error));
+      return ok(data as Watered);
+    },
+
+    async flower(username) {
+      const { data, error } = await sb.rpc("english_flower", { who: username });
+      return error === null ? ok(decodeFlowerInfo(data)) : err(describeGarden(error));
+    },
+
+    async garden(since) {
+      const { data, error } = await sb.rpc("english_garden", { since });
+      return error === null ? ok(decodeNews(data)) : err(describeGarden(error));
     },
 
     async scores() {

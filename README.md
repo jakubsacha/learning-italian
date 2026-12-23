@@ -130,8 +130,8 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
   gwiazda na czubku.
 - **Działy jak w podręczniku**: Unit 2, Unit 3 (dwa bloki: „Pokoje i meble” i „There is / are”),
   Unit 4 (Be / have got) i 🎄 Extra. Każdy przedmiot ma osobną aplikację (angielski, historia, wieki).
-- **🎁 Nagrody**: gwiazdki z nauki wydaje się w sklepiku — 🏠 *Dom* (sypialnia, salon, kuchnia
-  i łazienka: 42 rzeczy, każdą można ulepszyć na „new” i „cool”; dotknięcie czyta nazwę, pod spodem zdanie z „there is”) i 🐾 *Zwierzątko* (do wyboru
+- **🎁 Nagrody**: gwiazdki z nauki wydaje się w sklepiku — 🏠 *Dom* (sypialnia, salon, kuchnia,
+  łazienka, ogród i garaż: 61 rzeczy, każdą można ulepszyć na „new”, „cool” i „beautiful”; dotknięcie czyta nazwę, pod spodem zdanie z „there is”) i 🐾 *Zwierzątko* (do wyboru
   za darmo, ubrania z Unitu 2 i świąteczne, zdanie z „has got / hasn't got”, karmienie i zabawa) oraz 😎 *Awatar* (32 do wyboru, gwiazdka darmowa; widać go przy pseudonimie i w rankingu).
   Przed każdym zakupem jest quiz (`shop-quiz.ts`): do 9 ⭐ wybór z czterech, od 10 ⭐ i po każdym
   błędzie wpisywanie; błąd nic nie kosztuje. Logika w `src/angielski/rewards.ts`. W rankingu liczą się wszystkie zdobyte gwiazdki,
@@ -147,6 +147,9 @@ przymiotniki (2.2), pytania o mnie (2.4) i moje rzeczy (2.5) — 39 haseł w `sr
 - **🎨 Malowanie**: 13 kolorów na ściany i podłogi; kupiony kolor działa we wszystkich pokojach.
 - **🏠 Odwiedziny**: z rankingu można wejść do czyjegoś domu (kolumna `home` w `english_scores`; bez niej
   reszta zapisu działa dalej).
+- **🌷 Kwiatek**: ma go każdy (8 rodzajów, stokrotka za darmo), a inni podlewają go w odwiedzinach raz dziennie:
+  +1 ⭐ dla obu osób. Limitu pilnuje baza (tabela `english_waterings` i trzy funkcje w `supabase-angielski.sql`);
+  aplikacja pamięta numer ostatniego policzonego podlania, więc nic nie liczy się dwa razy.
 - **👤 Konto i ☁️ chmura**: pseudonim + hasło, bez e-maila (adres `pseudonim@angielski.learning-italian.app`
   na tym samym projekcie Supabase co kurs włoski, ale z osobnymi tabelami). Przeglądarka zostaje
   głównym zapisem; po zalogowaniu cały postęp (`snapshot.ts`) jest scalany z chmurą i każda zmiana

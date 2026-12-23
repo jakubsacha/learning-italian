@@ -67,7 +67,7 @@
         </li>
       {/each}
     </ol>
-    <p class="shop-tip">Dotknij 🏠, żeby odwiedzić czyjś dom.</p>
+    <p class="shop-tip">Dotknij 🏠, żeby odwiedzić czyjś dom i podlać kwiatek 💧.</p>
   {/if}
   <button class="parent-unlock dark" data-test="ranking-refresh" onclick={() => void load()}>🔄 Odśwież</button>
 {/if}

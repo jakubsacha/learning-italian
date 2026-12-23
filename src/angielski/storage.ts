@@ -18,6 +18,7 @@ export const KEYS = {
   week: "angielski.week",
   memory: "angielski.memory",
   daily: "angielski.daily",
+  garden: "angielski.garden",
 } as const;
 
 /** Bez zapisu startujemy od najnowszego unitu — tego, który właśnie jest w szkole. */
@@ -86,6 +87,12 @@ export const readRewards = (store: KeyValueStore): RewardsState => decodeRewards
 
 export const readMemory = (store: KeyValueStore): Memory => decodeMemory(store.read(KEYS.memory));
 export const readDaily = (store: KeyValueStore): Daily => decodeDaily(store.read(KEYS.daily));
+
+/** Numer ostatniego podlania, za które gwiazdka już jest — żeby żadne nie liczyło się dwa razy. */
+export function readGarden(store: KeyValueStore): number {
+  const raw = store.read(KEYS.garden);
+  return typeof raw === "number" && Number.isSafeInteger(raw) && raw >= 0 ? raw : 0;
+}
 
 /** Gwiazdki zdobyte w bieżącym tygodniu (do rankingu tygodnia). */
 export type WeekStars = { readonly k: string; readonly n: number };

@@ -19,6 +19,7 @@ declare global {
       users: { id: string; username: string; password: string }[];
       progress: Record<string, unknown>;
       scores: Record<string, { username: string; stars: number; week: string; week_stars: number; avatar?: string; home?: unknown }>;
+      waterings?: { owner: string; waterer: string; day: string }[];
       broken?: boolean;
     };
   }

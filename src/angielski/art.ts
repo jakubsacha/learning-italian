@@ -373,6 +373,61 @@ const ART_BASE = {
     <path ${O} fill="#8d6e63" d="M43 82H57V96H43Z"/><path ${O} fill="#43a047" d="M50 12L68 36H61L77 58H69L88 84H12L31 58H23L39 36H32Z"/>
     <path fill="none" stroke="#ffd54f" stroke-width="3" d="M36 40Q50 50 64 38M28 63Q50 74 72 60"/><g fill="#ef5350"><circle cx="50" cy="34" r="4"/><circle cx="40" cy="56" r="4"/><circle cx="30" cy="77" r="4"/><circle cx="70" cy="78" r="4"/></g><g fill="#42a5f5"><circle cx="61" cy="54" r="4"/><circle cx="50" cy="78" r="4"/></g>
     <path ${O} fill="#ffca28" d="M50 2L54 10L62 11L56 17L58 25L50 20L42 25L44 17L38 11L46 10Z"/>`,
+  bench: `
+    <path ${O} fill="#6d4c41" d="M16 52H24V88H16ZM76 52H84V88H76Z"/><path ${O} fill="#a1744f" d="M8 26H92V36H8ZM8 40H92V50H8ZM4 58H96V68H4Z"/>`,
+  swing: `
+    <path fill="none" stroke="#23384d" stroke-width="9" stroke-linecap="round" d="M8 92L22 12L36 92M64 92L78 12L92 92M20 12H80"/>
+    <path fill="none" stroke="#ef5350" stroke-width="4" stroke-linecap="round" d="M8 92L22 12L36 92M64 92L78 12L92 92M20 12H80"/>
+    <path ${O} fill="none" d="M40 14V66M60 14V66"/><path ${O} fill="#ffca28" d="M34 64H66V72H34Z"/>`,
+  slide: `
+    <path ${O} fill="none" d="M12 92V22M30 92V22M12 78H30M12 62H30M12 46H30"/><path ${O} fill="#ffca28" d="M8 28H40V38H8Z"/>
+    <path ${O} fill="#42a5f5" d="M36 26Q54 32 60 56Q66 78 94 80V92Q58 92 50 64Q46 42 34 38Z"/>`,
+  trampoline: `
+    <path ${O} fill="none" d="M18 56V90M50 66V94M82 56V90"/><ellipse ${O} fill="#42a5f5" cx="50" cy="52" rx="45" ry="17"/><ellipse ${O} fill="#37474f" cx="50" cy="51" rx="34" ry="11"/>`,
+  tent: `
+    <path ${O} fill="#fb8c00" d="M50 14L96 86H4Z"/><path ${O} fill="#ffcc80" d="M50 14L70 86H30Z"/><path ${O} fill="#4e342e" d="M50 38L62 86H38Z"/><path ${O} fill="none" d="M50 14L45 6M50 14L55 6"/>`,
+  snowman: `
+    <circle ${O} fill="#fff" cx="50" cy="70" r="25"/><circle ${O} fill="#fff" cx="50" cy="36" r="17"/><path ${O} fill="#37474f" d="M38 6H62V20H70V25H30V20H38Z"/>
+    <path ${O} fill="#e53935" d="M34 48Q50 58 66 48V55Q50 64 34 55Z"/><path ${O} fill="#ff7043" d="M50 36L66 40L50 42Z"/>
+    <g fill="#23384d"><circle cx="43" cy="32" r="2.500"/><circle cx="56" cy="32" r="2.500"/><circle cx="50" cy="70" r="3"/><circle cx="50" cy="82" r="3"/></g><path ${O} fill="none" d="M26 64L8 52M74 64L92 52"/>`,
+  fountain: `
+    <path fill="none" stroke="#29b6f6" stroke-width="5" stroke-linecap="round" d="M50 36V10M50 14Q34 6 30 30M50 14Q66 6 70 30M34 50Q22 50 20 70M66 50Q78 50 80 70"/>
+    <path ${O} fill="#b0bec5" d="M44 50H56V76H44Z"/><path ${O} fill="#cfd8dc" d="M26 38H74Q70 54 50 54Q30 54 26 38Z"/>
+    <path ${O} fill="#cfd8dc" d="M6 74H94L86 94H14Z"/><path fill="#4fc3f7" d="M12 76H88L86 82H14Z"/>`,
+  pool: `
+    <ellipse ${O} fill="#eceff1" cx="50" cy="58" rx="47" ry="28"/><ellipse ${O} fill="#4fc3f7" cx="50" cy="56" rx="38" ry="20"/>
+    <path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M24 54Q30 48 36 54T48 54M50 66Q56 60 62 66T74 66"/>
+    <path fill="none" stroke="#23384d" stroke-width="8" stroke-linecap="round" d="M70 54V24Q70 16 78 16M84 58V30Q84 22 92 22"/><path fill="none" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round" d="M70 54V24Q70 16 78 16M84 58V30Q84 22 92 22M70 38L84 42"/>`,
+  treehouse: `
+    <path ${O} fill="#8d6e63" d="M42 50H58L62 96H38Z"/><path ${O} fill="#43a047" d="M50 4Q74 2 78 20Q98 24 94 44Q92 60 74 58H26Q8 60 6 44Q2 24 22 20Q26 2 50 4Z"/>
+    <path ${O} fill="#ffcc80" d="M28 34H72V62H28Z"/><path ${O} fill="#e53935" d="M22 36L50 16L78 36Z"/><path ${O} fill="#6d4c41" d="M34 44H46V62H34Z"/><path ${O} fill="#81d4fa" d="M53 42H65V52H53Z"/>
+    <path ${O} fill="none" d="M70 62V94M82 62V94M70 72H82M70 83H82"/><path ${O} fill="#a1744f" d="M20 60H86V67H20Z"/>`,
+  football: `
+    <circle ${O} fill="#fff" cx="50" cy="50" r="42"/><path ${O} fill="#23384d" d="M50 34L65 45L59 62H41L35 45Z"/><path ${O} fill="none" d="M50 34V10M65 45L89 38M59 62L73 83M41 62L27 83M35 45L11 38"/>`,
+  car: `
+    <path ${O} fill="#e53935" d="M4 70V54Q6 46 20 45L32 28Q35 24 42 24H64Q70 24 74 29L84 45Q96 47 96 58V70Z"/>
+    <path ${O} fill="#b3e5fc" d="M30 45L38 32H50V45ZM56 32H65L74 45H56Z"/><path ${O} fill="none" d="M53 45V68M58 53H64"/><circle ${O} fill="#ffeb3b" cx="91" cy="56" r="4"/>
+    <g ${O}><circle fill="#37474f" cx="25" cy="70" r="12"/><circle fill="#37474f" cx="75" cy="70" r="12"/><circle fill="#cfd8dc" cx="25" cy="70" r="5"/><circle fill="#cfd8dc" cx="75" cy="70" r="5"/></g>`,
+  motorbike: `
+    <g ${O}><circle fill="#37474f" cx="21" cy="70" r="17"/><circle fill="#37474f" cx="79" cy="70" r="17"/><circle fill="#cfd8dc" cx="21" cy="70" r="7"/><circle fill="#cfd8dc" cx="79" cy="70" r="7"/></g>
+    <path fill="none" stroke="#23384d" stroke-width="6" stroke-linecap="round" d="M79 70L64 28L76 24"/><path ${O} fill="#90a4ae" d="M36 58H62V76H36Z"/>
+    <path ${O} fill="#1e88e5" d="M38 42Q54 30 68 42L62 58H36Z"/><path ${O} fill="#4e342e" d="M8 44Q24 36 42 44L38 54H16Z"/><circle ${O} fill="#ffeb3b" cx="72" cy="38" r="6"/>`,
+  scooter: `
+    <path fill="none" stroke="#23384d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M18 80H66L78 74L66 14M54 16L78 12"/>
+    <path fill="none" stroke="#ec407a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M18 80H66L78 74L66 14M54 16L78 12"/><g ${O} fill="#cfd8dc"><circle cx="16" cy="86" r="8"/><circle cx="82" cy="86" r="8"/></g>`,
+  skateboard: `
+    <path ${O} fill="#ab47bc" d="M4 38Q10 50 22 50H78Q90 50 96 38L100 44Q94 60 80 60H20Q6 60 0 44Z"/><g ${O} fill="#ffca28"><circle cx="26" cy="70" r="9"/><circle cx="74" cy="70" r="9"/></g>`,
+  toolbox: `
+    <path ${O} fill="none" d="M34 34V20H66V34"/><path ${O} fill="#e53935" d="M8 34H92V86H8Z"/><path ${O} fill="#c62828" d="M8 34H92V52H8Z"/><path ${O} fill="#ffca28" d="M42 46H58V60H42Z"/>`,
+  ladder: `
+    <path fill="none" stroke="#23384d" stroke-width="10" stroke-linecap="round" d="M30 94L36 6M70 94L64 6M35 24H65M34 42H66M33 60H67M32 78H68"/>
+    <path fill="none" stroke="#ffca28" stroke-width="5" stroke-linecap="round" d="M30 94L36 6M70 94L64 6M35 24H65M34 42H66M33 60H67M32 78H68"/>`,
+  helmet: `
+    <path ${O} fill="#26a69a" d="M8 66Q6 20 50 18Q94 20 92 66Z"/><path ${O} fill="#00796b" d="M4 64H96V74H4Z"/><path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" d="M34 32Q28 42 28 52M50 28V52M66 32Q72 42 72 52"/><path ${O} fill="none" d="M24 74Q36 96 50 92Q64 96 76 74"/>`,
+  robot: `
+    <path ${O} fill="none" d="M50 16V6"/><circle ${O} fill="#ef5350" cx="50" cy="6" r="4"/><rect ${O} fill="#90a4ae" x="28" y="16" width="44" height="30" rx="6"/><rect ${O} fill="#b0bec5" x="24" y="50" width="52" height="30" rx="5"/>
+    <g ${O} fill="#ffeb3b"><circle cx="41" cy="29" r="5"/><circle cx="59" cy="29" r="5"/></g><path ${O} fill="none" d="M42 39H58"/><path ${O} fill="#607d8b" d="M10 52H20V74H10ZM80 52H90V74H80ZM32 80H44V95H32ZM56 80H68V95H56Z"/>
+    <path ${O} fill="#4fc3f7" d="M36 57H64V67H36Z"/>`,
 } satisfies Record<string, string>;
 
 /** Pokój w przekroju: ściana, podłoga, ewentualnie kafelki. */

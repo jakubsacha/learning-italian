@@ -7,7 +7,7 @@
 
 import type { KeyValueStore } from "../ports/storage.js";
 import type { English } from "./app.svelte.js";
-import type { Credentials, EnglishCloud, Score } from "./cloud.js";
+import type { Credentials, EnglishCloud, FlowerInfo, GardenNews, Score, Watered } from "./cloud.js";
 import { decodeSnapshot, fromStore, merge, scoreOf, toStore } from "./snapshot.js";
 import type { Result } from "../domain/types.js";
 
@@ -103,6 +103,28 @@ export class CloudSync {
     toStore(this.#store, theirs === null ? local : merge(local, theirs));
     this.#app.reload();
     await this.push();
+    await this.collect();
+  }
+
+  /** Gwiazdki za podlewanie, których jeszcze tu nie ma: za moje podlania i za mój kwiatek. */
+  async collect(): Promise<Result<GardenNews>> {
+    if (this.#cloud === null || this.user === null) return { ok: false, error: "" };
+    const since = this.#app.garden;
+    const news = await this.#cloud.garden(since);
+    if (news.ok) this.#app.collect(since, news.value);
+    return news;
+  }
+
+  async flower(username: string): Promise<Result<FlowerInfo>> {
+    if (this.#cloud === null) return { ok: false, error: "Chmura jest niedostępna." };
+    return this.#cloud.flower(username);
+  }
+
+  async water(username: string): Promise<Result<Watered>> {
+    if (this.#cloud === null) return { ok: false, error: "Chmura jest niedostępna." };
+    const done = await this.#cloud.water(username);
+    if (done.ok && done.value === "ok") await this.collect();
+    return done;
   }
 
   async home(username: string): Promise<Result<unknown>> {

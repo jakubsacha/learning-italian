@@ -15,6 +15,7 @@ import {
   KEYS,
   readCheck,
   readDaily,
+  readGarden,
   readHave,
   readKnown,
   readMemory,
@@ -35,6 +36,7 @@ export type Snapshot = {
   readonly rewards: RewardsState;
   readonly memory: Memory;
   readonly daily: Daily;
+  readonly garden: number;
 };
 
 export function fromStore(store: KeyValueStore): Snapshot {
@@ -48,6 +50,7 @@ export function fromStore(store: KeyValueStore): Snapshot {
     rewards: readRewards(store),
     memory: readMemory(store),
     daily: readDaily(store),
+    garden: readGarden(store),
   };
 }
 
@@ -60,6 +63,7 @@ export function toStore(store: KeyValueStore, s: Snapshot): void {
   store.write(KEYS.rewards, s.rewards);
   store.write(KEYS.memory, s.memory);
   store.write(KEYS.daily, s.daily);
+  store.write(KEYS.garden, s.garden);
 }
 
 /** Odczyt zapisu z chmury tymi samymi, odpornymi na śmieci czytnikami co lokalnie. */
@@ -75,6 +79,7 @@ export function decodeSnapshot(raw: unknown): Snapshot | null {
   mem.write(KEYS.rewards, r["rewards"]);
   mem.write(KEYS.memory, r["memory"]);
   mem.write(KEYS.daily, r["daily"]);
+  mem.write(KEYS.garden, r["garden"]);
   return fromStore(mem);
 }
 
@@ -105,6 +110,7 @@ export function merge(a: Snapshot, b: Snapshot): Snapshot {
     rewards: mergeRewards(a.rewards, b.rewards),
     memory: mergeMemory(a.memory, b.memory),
     daily: mergeDaily(a.daily, b.daily),
+    garden: Math.max(a.garden, b.garden),
   };
 }
 

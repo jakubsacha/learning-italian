@@ -352,9 +352,9 @@ test("quiz przed zakupem: błąd nic nie kosztuje, potem trzeba wpisać; droższ
   await expect(quiz).toBeVisible();
 });
 
-test("ulepszanie: new, potem cool — quiz z kolejnością przymiotnika; świąteczne ubranka", async ({ page }) => {
+test("ulepszanie: new, cool, beautiful — quiz z kolejnością przymiotnika; świąteczne ubranka", async ({ page }) => {
   await page.goto("/angielski/index.html");
-  await fresh(page, 60);
+  await fresh(page, 92);
   await page.locator('[data-view="rewards"]').click();
   const p = page.getByTestId("panel-rewards");
   const bed = p.locator("[data-buy=bed]");
@@ -367,6 +367,8 @@ test("ulepszanie: new, potem cool — quiz z kolejnością przymiotnika; świąt
   await expect(p.getByTestId("room-sentence")).toContainText("There is a new bed in my bedroom.");
   await bed.click();
   await solve(page, "cool bed");
+  await bed.click();
+  await solve(page, "beautiful bed");
   await expect(bed).toBeDisabled();
   await expect(page.getByTestId("stars")).toHaveText("⭐ 28");
   await p.getByTestId("rewards-pet").click();
@@ -559,4 +561,79 @@ test("fiszki na wyścigi: szybkie „Umiem!” bez gwiazdek; po zastanowieniu gw
   await expect(note).toHaveText("");
   const memory = await page.evaluate(() => JSON.parse(localStorage.getItem("angielski.memory") ?? "{}"));
   expect(Object.keys(memory)).toEqual([en]);
+});
+
+test("kwiatek: podlanie raz dziennie daje gwiazdkę obu osobom i nie liczy się drugi raz", async ({ page }) => {
+  await cloud(page, {
+    users: [
+      { id: "id-ola", username: "ola", password: "haslo12" },
+      { id: "id-kuba", username: "kuba", password: "haslo12" },
+    ],
+    progress: {},
+    scores: { "id-kuba": { username: "kuba", stars: 50, week: "", week_stars: 0, home: { room: ["sofa"] } } },
+  });
+  const login = async (nick: string): Promise<void> => {
+    await page.locator('[data-view="account"]').click();
+    await page.getByTestId("nick").fill(nick);
+    await page.getByTestId("password").fill("haslo12");
+    await page.getByTestId("login").click();
+    await expect(page.getByTestId("saved-where")).toContainText(nick);
+  };
+  const visit = async (nick: string): Promise<void> => {
+    await page.locator('[data-view="ranking"]').click();
+    await page.getByTestId("rank-all").click();
+    await page.locator(`[data-user=${nick}]`).getByTestId("visit-open").click();
+  };
+  await page.goto("/angielski/index.html");
+  await fresh(page, 10);
+  await login("ola");
+  await visit("kuba");
+  await expect(page.getByTestId("visit-flower")).toContainText("Kuba's daisy is small.");
+  await expect(page.getByTestId("visit-flower")).not.toHaveCSS("color", "rgb(255, 255, 255)");
+  await page.getByTestId("water").click();
+  await expect(page.getByTestId("water-note")).toContainText("Podlany!");
+  await expect(page.getByTestId("flower")).toHaveAttribute("data-total", "1");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 11");
+  await page.getByTestId("visit-close").click();
+  await visit("kuba");
+  await expect(page.getByTestId("water-note")).toContainText("Wróć jutro");
+  await expect(page.getByTestId("water")).toHaveCount(0);
+  await page.getByTestId("visit-close").click();
+  await visit("ola");
+  await expect(page.getByTestId("water-note")).toContainText("To Twój kwiatek");
+  await page.waitForTimeout(1500);
+
+  // Kuba na swoim urządzeniu: gwiazdka czeka i dolicza się tylko raz.
+  await page.evaluate(() => sessionStorage.removeItem("en-fake-user"));
+  await fresh(page, 50);
+  await login("kuba");
+  await expect(page.getByTestId("cheer")).toContainText("podlewa: ola. +1 ⭐");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 51");
+  await page.waitForTimeout(1500);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator('[data-view="rewards"]').click();
+  await page.getByTestId("rewards-flower").click();
+  await expect(page.getByTestId("flower-info")).toContainText("Podlany 1 raz.");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 51");
+  await page.locator("[data-buy=rose]").click();
+  await solve(page, "rose");
+  await expect(page.getByTestId("flower-sentence")).toContainText("My rose is small.");
+  await expect(page.getByTestId("stars")).toHaveText("⭐ 31");
+});
+
+test("ogród i garaż: rzeczy do kupienia, bez malowania ogrodu, mieści się na małym telefonie", async ({ page }) => {
+  await page.goto("/angielski/index.html");
+  await fresh(page, 100);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.locator('[data-view="rewards"]').click();
+  const p = page.getByTestId("panel-rewards");
+  await p.locator("[data-room=garden]").click();
+  await expect(p.getByTestId("paint")).toHaveCount(0);
+  await expect(p.getByTestId("room-sentence")).toContainText("There isn't anything in my garden.");
+  await p.locator("[data-buy=pool]").click();
+  await solve(page, "swimming pool");
+  await expect(p.getByTestId("room-sentence")).toContainText("There is a swimming pool in my garden.");
+  await p.locator("[data-room=garage]").click();
+  await expect(p.getByTestId("paint")).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
